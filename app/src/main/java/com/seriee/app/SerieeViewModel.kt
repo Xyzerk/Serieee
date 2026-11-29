@@ -45,7 +45,6 @@ import com.seriee.app.ui.NeoTone
 import com.seriee.app.data.UpdateChecker
 import com.seriee.app.data.UpdateInfo
 import com.seriee.app.data.WatchEvent
-import java.io.ByteArrayInputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -1082,46 +1081,75 @@ class SerieeViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun importBackup(context: Context, uri: Uri, replace: Boolean): Result<Int> {
-        return runCatching {
-            val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
-                input.readBytes()
-            } ?: error(getApplication<Application>().getString(R.string.error_read_backup))
-            // A full backup (.zip) also restores images and theme extras; a plain
-            // .json backup goes through the exact same payload path as before.
-            val raw = if (isZipBytes(bytes)) extractFullBackup(bytes) else bytes.toString(Charsets.UTF_8)
-            val payload = repo.importBackupJson(raw)
-            val imported = payload.items
-            if (imported.isEmpty()) error(getApplication<Application>().getString(R.string.error_empty_backup))
-
-            val finalItems = if (replace) {
-                imported
-            } else {
-                val importedIds = imported.map { it.id }.toSet()
-                imported + items.filterNot { it.id in importedIds }
-            }
-            commit(finalItems)
-            // Replace restores the file's history (or clears it); merge unions both sides.
-            val restoredHistory = if (replace) {
-                WatchHistoryRules.trim(payload.history ?: emptyList())
-            } else {
-                WatchHistoryRules.trim(history + (payload.history ?: emptyList()))
-            }
-            history = restoredHistory
-            repo.saveHistory(restoredHistory)
-            // Import may have restored streak history (v3 backups).
-            _streakDays.value = repo.loadStreakDays()
-            _bestStreak.value = repo.loadBestStreak()
-            _watchDays.value = repo.loadWatchDays()
-
-            // Reschedule active reminders
-            finalItems.forEach { item ->
-                if (item.reminderEnabled) {
-                    com.seriee.app.reminder.ReminderScheduler.scheduleReminder(getApplication(), item)
+    fun importBackup(
+        context: Context,
+        uri: Uri,
+        replace: Boolean,
+        onResult: (Result<Int>) -> Unit
+    ) {
+        viewModelScope.launch {
+            val payloadResult = withContext(Dispatchers.IO) {
+                runCatching {
+                    val input = context.contentResolver.openInputStream(uri)
+                        ?: error(getApplication<Application>().getString(R.string.error_read_backup))
+                    val raw = input.buffered().use { buffered ->
+                        val signature = ByteArray(2)
+                        val read = buffered.read(signature)
+                        val isZip = read == 2 &&
+                            signature[0] == 0x50.toByte() &&
+                            signature[1] == 0x4B.toByte()
+                        if (isZip) {
+                            val signatureAndRemainder = java.io.SequenceInputStream(
+                                java.io.ByteArrayInputStream(signature),
+                                buffered
+                            )
+                            extractFullBackup(signatureAndRemainder)
+                        } else {
+                            val plainInput = java.io.SequenceInputStream(
+                                java.io.ByteArrayInputStream(signature, 0, read.coerceAtLeast(0)),
+                                buffered
+                            )
+                            plainInput.readLimitedBytes(MAX_PLAIN_BACKUP_BYTES)
+                                .toString(Charsets.UTF_8)
+                        }
+                    }
+                    repo.importBackupJson(raw)
                 }
             }
-            maybeTriggerBackupReminder(finalItems.size, importedDelta = imported.size)
-            imported.size
+
+            val result = withContext(Dispatchers.Main) {
+                payloadResult.mapCatching { payload ->
+                    val imported = payload.items
+                    if (imported.isEmpty()) error(getApplication<Application>().getString(R.string.error_empty_backup))
+
+                    val finalItems = if (replace) {
+                        imported
+                    } else {
+                        val importedIds = imported.map { it.id }.toSet()
+                        imported + items.filterNot { it.id in importedIds }
+                    }
+                    commit(finalItems)
+                    val restoredHistory = if (replace) {
+                        WatchHistoryRules.trim(payload.history ?: emptyList())
+                    } else {
+                        WatchHistoryRules.trim(history + (payload.history ?: emptyList()))
+                    }
+                    history = restoredHistory
+                    repo.saveHistory(restoredHistory)
+                    _streakDays.value = repo.loadStreakDays()
+                    _bestStreak.value = repo.loadBestStreak()
+                    _watchDays.value = repo.loadWatchDays()
+
+                    finalItems.forEach { item ->
+                        if (item.reminderEnabled) {
+                            com.seriee.app.reminder.ReminderScheduler.scheduleReminder(getApplication(), item)
+                        }
+                    }
+                    maybeTriggerBackupReminder(finalItems.size, importedDelta = imported.size)
+                    imported.size
+                }
+            }
+            onResult(result)
         }
     }
 
@@ -1163,35 +1191,53 @@ class SerieeViewModel(app: Application) : AndroidViewModel(app) {
         _updateInfo.value = null
     }
 
-    private fun isZipBytes(bytes: ByteArray): Boolean =
-        bytes.size >= 2 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte()
-
     /**
      * Unpacks a full backup (.zip): returns the backup.json text, writes bundled
      * files (custom posters, theme background) back into app storage, and restores
      * the custom theme extras so a restored background image shows up again.
      */
-    private fun extractFullBackup(bytes: ByteArray): String {
+    private fun extractFullBackup(input: java.io.InputStream): String {
         val app = getApplication<Application>()
         var backupJson: String? = null
         var extrasJson: String? = null
-        ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
+        var extractedBytes = 0L
+        ZipInputStream(input.buffered()).use { zip ->
             var entry = zip.nextEntry
             while (entry != null) {
                 when {
-                    entry.name == "backup.json" ->
-                        backupJson = zip.readBytes().toString(Charsets.UTF_8)
-                    entry.name == "theme_extras.json" ->
-                        extrasJson = zip.readBytes().toString(Charsets.UTF_8)
+                    entry.name == "backup.json" -> {
+                        val data = zip.readLimitedBytes(MAX_BACKUP_JSON_BYTES)
+                        backupJson = data.toString(Charsets.UTF_8)
+                        extractedBytes += data.size
+                    }
+                    entry.name == "theme_extras.json" -> {
+                        val data = zip.readLimitedBytes(MAX_THEME_EXTRAS_BYTES)
+                        extrasJson = data.toString(Charsets.UTF_8)
+                        extractedBytes += data.size
+                    }
                     entry.name.startsWith("files/") && !entry.isDirectory -> {
                         val rel = entry.name.removePrefix("files/")
                         val dest = java.io.File(app.filesDir, rel)
-                        if (dest.canonicalPath.startsWith(app.filesDir.canonicalPath)) {
+                        val root = app.filesDir.canonicalFile
+                        val canonicalDest = dest.canonicalFile
+                        if (canonicalDest.path == root.path ||
+                            canonicalDest.path.startsWith(root.path + java.io.File.separator)
+                        ) {
+                            if (entry.size > MAX_RESTORED_FILE_BYTES) {
+                                error(getApplication<Application>().getString(R.string.error_read_backup))
+                            }
                             dest.parentFile?.mkdirs()
-                            dest.outputStream().use { out -> zip.copyTo(out) }
+                            dest.outputStream().use { out ->
+                                val copied = zip.copyLimitedTo(out, MAX_RESTORED_FILE_BYTES)
+                                extractedBytes += copied
+                                if (extractedBytes > MAX_RESTORED_TOTAL_BYTES) {
+                                    dest.delete()
+                                    error(getApplication<Application>().getString(R.string.error_read_backup))
+                                }
+                            }
                         }
                     }
-                    else -> zip.readBytes() // drain unknown entries
+                    else -> zip.copyLimitedTo(java.io.ByteArrayOutputStream(), MAX_UNKNOWN_ENTRY_BYTES)
                 }
                 zip.closeEntry()
                 entry = zip.nextEntry
@@ -1209,5 +1255,41 @@ class SerieeViewModel(app: Application) : AndroidViewModel(app) {
             repo.saveCustomExtras(restored)
         }
         return json
+    }
+
+    private fun java.io.InputStream.readLimitedBytes(limit: Int): ByteArray {
+        val output = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        var total = 0
+        while (true) {
+            val count = read(buffer)
+            if (count < 0) break
+            total += count
+            if (total > limit) error(getApplication<Application>().getString(R.string.error_read_backup))
+            output.write(buffer, 0, count)
+        }
+        return output.toByteArray()
+    }
+
+    private fun java.io.InputStream.copyLimitedTo(out: java.io.OutputStream, limit: Long): Long {
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        var copied = 0L
+        while (true) {
+            val count = read(buffer)
+            if (count < 0) break
+            copied += count
+            if (copied > limit) error(getApplication<Application>().getString(R.string.error_read_backup))
+            out.write(buffer, 0, count)
+        }
+        return copied
+    }
+
+    companion object {
+        private const val MAX_PLAIN_BACKUP_BYTES = 64 * 1024 * 1024
+        private const val MAX_BACKUP_JSON_BYTES = 64 * 1024 * 1024
+        private const val MAX_THEME_EXTRAS_BYTES = 1024 * 1024
+        private const val MAX_RESTORED_FILE_BYTES = 50 * 1024 * 1024L
+        private const val MAX_RESTORED_TOTAL_BYTES = 500 * 1024 * 1024L
+        private const val MAX_UNKNOWN_ENTRY_BYTES = 1024 * 1024L
     }
 }

@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -45,6 +44,7 @@ fun DiscoverScreen(
     padding: PaddingValues,
     onAddFromMetadata: (MetadataResult) -> Unit
 ) {
+    val p = LocalPalette.current
     val repo = remember { MetadataRepository() }
     val scope = rememberCoroutineScope()
     var mode by remember { mutableStateOf(0) } // 0 = Trending, 1 = Musim ini
@@ -74,14 +74,15 @@ fun DiscoverScreen(
                 "Discover",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
+                color = p.text,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
             Row(
                 modifier = Modifier.padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                FilterChip(selected = mode == 0, onClick = { mode = 0 }, label = { Text("Trending") })
-                FilterChip(selected = mode == 1, onClick = { mode = 1 }, label = { Text("Musim Ini") })
+                FilterChip(label = "Trending", selected = mode == 0, onClick = { mode = 0 })
+                FilterChip(label = "Musim Ini", selected = mode == 1, onClick = { mode = 1 })
             }
         }
         if (loading) {
@@ -94,9 +95,15 @@ fun DiscoverScreen(
         } else if (failed) {
             item {
                 Column(Modifier.padding(horizontal = 16.dp)) {
-                    Text("Gagal memuat dari AniList. Periksa koneksi internet.", style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        "Gagal memuat dari AniList. Periksa koneksi internet.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = p.text
+                    )
                     Spacer(Modifier.height(8.dp))
-                    OutlinedButton(onClick = { load() }) { Text("Coba Lagi") }
+                    OutlinedButton(onClick = { load() }) {
+                        Text("Coba Lagi", color = p.text)
+                    }
                 }
             }
         }
@@ -116,20 +123,30 @@ fun DiscoverScreen(
                 Poster(r.posterUrl, Modifier.size(width = 42.dp, height = 62.dp))
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(r.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                    Text(
+                        r.title,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = p.text
+                    )
                     val meta = listOfNotNull(
                         r.year.takeIf { it.isNotBlank() },
                         r.tags.take(3).joinToString(", ").takeIf { it.isNotBlank() }
                     ).joinToString(" • ")
                     if (meta.isNotBlank()) {
-                        Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(meta, style = MaterialTheme.typography.bodySmall, color = p.muted)
                     }
                 }
                 Spacer(Modifier.width(8.dp))
                 Button(
                     onClick = { onAddFromMetadata(r) },
                     enabled = !alreadyAdded
-                ) { Text(if (alreadyAdded) "Ada" else "+ Tambah") }
+                ) {
+                    Text(
+                        if (alreadyAdded) "Ada" else "+ Tambah",
+                        color = if (alreadyAdded) p.muted else p.onAccent
+                    )
+                }
             }
         }
         item { Spacer(Modifier.height(72.dp)) }
