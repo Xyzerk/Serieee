@@ -213,11 +213,11 @@ val MetroTypography: Typography by lazy {
 
 /** Material components (dialogs, menus, fields, sliders) get square corners too. */
 val MetroShapes = Shapes(
-    extraSmall = RectangleShape,
-    small = RectangleShape,
-    medium = RectangleShape,
-    large = RectangleShape,
-    extraLarge = RectangleShape
+    extraSmall = RoundedCornerShape(0.dp),
+    small = RoundedCornerShape(0.dp),
+    medium = RoundedCornerShape(0.dp),
+    large = RoundedCornerShape(0.dp),
+    extraLarge = RoundedCornerShape(0.dp)
 )
 
 /** Section label style: small, spaced, lower-case-friendly caps used above groups. */
