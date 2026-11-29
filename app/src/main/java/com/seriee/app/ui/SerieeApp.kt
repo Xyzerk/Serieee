@@ -772,7 +772,6 @@ private fun LiquidAddOrb(
     }
 }
 
-@Composable
 /** Update offer: the GitHub release notes (changelog) with a download action. */
 @Composable
 private fun UpdateAvailableDialog(vm: SerieeViewModel) {
@@ -811,6 +810,7 @@ private fun UpdateAvailableDialog(vm: SerieeViewModel) {
     )
 }
 
+@Composable
 private fun SerieeTopBar(
     vm: SerieeViewModel,
     onOpenNotifications: () -> Unit,
