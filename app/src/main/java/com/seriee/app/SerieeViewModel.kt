@@ -60,12 +60,25 @@ import kotlinx.coroutines.withContext
 
 internal fun resolveBackupDestination(filesDir: java.io.File, entryName: String): java.io.File? {
     if (!entryName.startsWith("files/")) return null
-    val root = filesDir.canonicalFile
-    val destination = java.io.File(root, entryName.removePrefix("files/")).canonicalFile
-    return destination.takeIf {
-        it.path.startsWith(root.path + java.io.File.separator)
+    val relativePath = entryName.removePrefix("files/")
+    val separator = relativePath.indexOf('/')
+    if (separator <= 0 || separator != relativePath.lastIndexOf('/')) return null
+    val directoryName = when (relativePath.substring(0, separator)) {
+        "posters" -> "posters"
+        "theme" -> "theme"
+        else -> return null
     }
+    val fileName = relativePath.substring(separator + 1)
+    if (!SAFE_BACKUP_FILE_NAME.matches(fileName)) return null
+
+    val root = filesDir.canonicalFile
+    val directory = java.io.File(root, directoryName).canonicalFile
+    if (directory.parentFile != root) return null
+    val destination = java.io.File(directory, fileName).canonicalFile
+    return destination.takeIf { it.parentFile == directory }
 }
+
+private val SAFE_BACKUP_FILE_NAME = Regex("[A-Za-z0-9_-][A-Za-z0-9._-]{0,255}")
 
 class SerieeViewModel(app: Application) : AndroidViewModel(app) {
 
