@@ -71,11 +71,15 @@ internal fun resolveBackupDestination(filesDir: java.io.File, entryName: String)
     val fileName = relativePath.substring(separator + 1)
     if (!SAFE_BACKUP_FILE_NAME.matches(fileName)) return null
 
-    val root = filesDir.canonicalFile
-    val directory = java.io.File(root, directoryName).canonicalFile
-    if (directory.parentFile != root) return null
-    val destination = java.io.File(directory, fileName).canonicalFile
-    return destination.takeIf { it.parentFile == directory }
+    val root = filesDir.canonicalFile.toPath()
+    val destination = java.io.File(root.toFile(), "$directoryName/$fileName")
+        .canonicalFile
+        .toPath()
+        .normalize()
+    if (!destination.startsWith(root)) return null
+    val directory = java.io.File(root.toFile(), directoryName).canonicalFile.toPath()
+    if (destination.parent != directory) return null
+    return destination.toFile()
 }
 
 private val SAFE_BACKUP_FILE_NAME = Regex("[A-Za-z0-9_-][A-Za-z0-9._-]{0,255}")
