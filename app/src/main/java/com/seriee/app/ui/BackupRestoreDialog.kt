@@ -83,6 +83,20 @@ fun BackupRestoreDialog(
         }
     }
 
+    // Full backup launcher (.zip: data + images in one file)
+    val exportZipLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/zip")
+    ) { uri ->
+        if (uri != null) {
+            vm.exportFullBackup(context, uri).onSuccess { count ->
+                Toast.makeText(context, context.getString(R.string.backup_success_zip, count), Toast.LENGTH_LONG).show()
+                onDismiss()
+            }.onFailure { err ->
+                Toast.makeText(context, context.getString(R.string.backup_failed, err.localizedMessage ?: ""), Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     // Vetro P3d: export the collection as a PDF document.
     val pdfExportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/pdf")
@@ -410,6 +424,21 @@ fun BackupRestoreDialog(
                                 fontWeight = FontWeight.SemiBold,
                                 color = p.onAccent
                             )
+                        }
+                    }
+                    // Full backup (.zip): same data plus all images, in one file.
+                    Text(
+                        stringResource(R.string.backup_full_desc),
+                        fontSize = 12.sp,
+                        color = p.muted,
+                        lineHeight = 17.sp
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = {
+                            val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+                            exportZipLauncher.launch("seriee_backup_all_$timeStamp.zip")
+                        }) {
+                            Text(stringResource(R.string.backup_all_button), fontSize = 13.sp)
                         }
                     }
                     // Vetro P3d: PDF export of the collection, beside JSON backup.

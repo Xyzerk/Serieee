@@ -189,20 +189,30 @@
     <string name="backup_to_json">Back up to JSON file</string>
     <string name="backup_description">Save your full list of series, episodes, poster covers, and release schedules to a JSON file on your device storage.</string>
     <string name="save_backup_file">Save backup file (.json)</string>
-    <string name="restore_from_json">Restore from JSON file</string>
-    <string name="restore_description">Import a backup JSON file from your device storage. You can merge it with existing data or replace it.</string>
+    <string name="restore_from_json">Restore from backup file</string>
+    <string name="restore_description">Import a backup file (.json, or a full .zip backup with images) from your device storage. You can merge it with existing data or replace it.</string>
     <string name="restore_method">Restore method:</string>
     <string name="merge_data">Merge data (Recommended)</string>
     <string name="merge_data_desc">Adds items from the file without deleting existing ones</string>
     <string name="replace_data">Replace all data</string>
     <string name="replace_data_desc">All current data will be replaced with the backup file contents</string>
-    <string name="pick_backup_file">Pick backup file (.json)</string>
+    <string name="pick_backup_file">Pick backup file (.json / .zip)</string>
     <string name="backup_success">✅ Successfully backed up %1$d items to JSON!</string>
     <string name="backup_failed">Backup failed: %1$s</string>
     <string name="restore_success">✅ Successfully restored %1$d items from backup!</string>
     <string name="restore_failed">Restore failed: %1$s</string>
     <string name="backup_to_json_title">Back up to JSON file</string>
     <string name="backup_to_json_desc">Save your full list of series, episodes, poster covers, and release schedules to a JSON file on your device storage.</string>
+    <string name="backup_full_desc">Or back up everything — the same data plus images (custom posters and your theme background) — in a single ZIP file.</string>
+    <string name="backup_all_button">Back up everything (.zip)</string>
+    <string name="backup_success_zip">✅ Successfully backed up %1$d items to ZIP!</string>
+    <string name="check_for_updates">Check for updates</string>
+    <string name="update_available_title">Update available — v%1$s</string>
+    <string name="update_notes_empty">No release notes.</string>
+    <string name="update_download">Download</string>
+    <string name="update_later">Later</string>
+    <string name="update_up_to_date">You are on the latest version.</string>
+    <string name="update_check_failed">Could not check for updates. Check your connection and try again.</string>
 
     <!-- New features: poster, fetch, seasons -->
     <string name="poster_source_storage">Upload from device</string>
@@ -274,6 +284,7 @@
     <string name="about_license_link">Read the license</string>
     <string name="about_third_party_link">Third-party notices</string>
     <string name="about_source">Source code on GitHub</string>
+    <string name="about_contributors">Contributors</string>
     <string name="about_disclaimer">Seriee is not affiliated with Netflix, Bilibili, YouTube, TMDB, or any other streaming service. It does not host or provide copyrighted content; playback links point to services you already use.</string>
     <string name="about_close">Close</string>
     <string name="about_open_link">Open link</string>

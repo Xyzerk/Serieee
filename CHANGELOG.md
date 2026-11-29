@@ -8,6 +8,16 @@ dialog is generated from the `changelog_*` strings in
 
 ### Added
 
+- **In-app update check**: Seriee checks GitHub Releases once a day and offers
+  a newer version with its release notes (the changelog) and a download button.
+  You can also check anytime from the menu: **Check for updates**.
+- **Full backup (.zip)**: Backup & Restore now also offers a full backup that
+  packs the usual backup data together with all app-owned images (custom
+  posters and the custom theme background) and the custom theme settings into
+  a single ZIP file. Restore accepts both the plain .json backup and the full
+  .zip format.
+- **Metro is now the default theme style on first install.** It can be changed
+  anytime in the theme menu; a style you already picked is never overridden.
 - **Metro**, a new theme style inspired by Windows Phone: pure black or white
   canvas, flat solid tiles, light lower-case headings, square corners on every
   surface and dialog, ring-style app-bar buttons, and tiles that tilt away from
