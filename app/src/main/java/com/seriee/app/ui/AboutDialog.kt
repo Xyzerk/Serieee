@@ -175,6 +175,10 @@ fun AboutDialog(
                     SectionTitle(stringResource(R.string.about_source))
                     LinkRow(label = REPO_URL.removePrefix("https://"), url = REPO_URL)
 
+                    SectionTitle(stringResource(R.string.about_contributors))
+                    LinkRow(label = "eggBrainX", url = "https://github.com/eggBrainX")
+                    LinkRow(label = "Xyzerk", url = "https://github.com/Xyzerk")
+
                     BodyText(stringResource(R.string.about_disclaimer))
 
                     PrimaryButton(

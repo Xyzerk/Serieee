@@ -277,6 +277,7 @@
     <string name="about_license_link">Read the license</string>
     <string name="about_third_party_link">Third-party notices</string>
     <string name="about_source">Source code on GitHub</string>
+    <string name="about_contributors">Contributors</string>
     <string name="about_disclaimer">Seriee is not affiliated with Netflix, Bilibili, YouTube, TMDB, or any other streaming service. It does not host or provide copyrighted content; playback links point to services you already use.</string>
     <string name="about_close">Close</string>
     <string name="about_open_link">Open link</string>
