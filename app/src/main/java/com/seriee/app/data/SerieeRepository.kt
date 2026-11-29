@@ -289,6 +289,15 @@ class SerieeRepository(context: Context) {
     // Backup reminders: the last successful export and any pending prompt.
     fun loadLastBackupAt(): Long = prefs.getLong(KEY_LAST_BACKUP_AT, 0L)
     fun saveLastBackupAt(ms: Long) = prefs.edit().putLong(KEY_LAST_BACKUP_AT, ms).apply()
+
+    // Update check: when GitHub Releases was last asked, and which offered
+    // version the user already waved away with "Later".
+    fun loadLastUpdateCheckAt(): Long = prefs.getLong(KEY_LAST_UPDATE_CHECK, 0L)
+    fun saveLastUpdateCheckAt(ms: Long) =
+        prefs.edit().putLong(KEY_LAST_UPDATE_CHECK, ms).apply()
+    fun loadSkippedUpdateVersion(): String = prefs.getString(KEY_SKIPPED_UPDATE, "") ?: ""
+    fun saveSkippedUpdateVersion(v: String) =
+        prefs.edit().putString(KEY_SKIPPED_UPDATE, v).apply()
     fun loadPendingBackupPrompt(): Boolean = prefs.getBoolean(KEY_PENDING_BACKUP_PROMPT, false)
     fun savePendingBackupPrompt(v: Boolean) =
         prefs.edit().putBoolean(KEY_PENDING_BACKUP_PROMPT, v).apply()
@@ -607,6 +616,8 @@ class SerieeRepository(context: Context) {
         const val KEY_LAST_SEEN_VERSION = "last_seen_version_code"
         const val KEY_ONBOARDING_DONE = "onboarding_done"
         const val KEY_LAST_BACKUP_AT = "last_backup_at"
+        const val KEY_LAST_UPDATE_CHECK = "last_update_check_at"
+        const val KEY_SKIPPED_UPDATE = "skipped_update_version"
         const val KEY_PENDING_BACKUP_PROMPT = "pending_backup_prompt"
         const val KEY_BACKUP_PROMPTED_AT_COUNT = "backup_prompted_at_count"
         const val KEY_STREAK_DAYS = "streak_days"

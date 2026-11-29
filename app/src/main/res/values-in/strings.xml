@@ -190,7 +190,7 @@
     <string name="merge_data_desc">Menambah item dari file tanpa menghapus yang sudah ada</string>
     <string name="replace_data">Timpa / Ganti Seluruh Data</string>
     <string name="replace_data_desc">Semua data sekarang akan diganti dengan isi file cadangan</string>
-    <string name="pick_backup_file">Pilih File Cadangan (.json)</string>
+    <string name="pick_backup_file">Pilih File Cadangan (.json / .zip)</string>
     <string name="backup_success">✅ Berhasil mencadangkan %1$d item ke file JSON!</string>
     <string name="backup_failed">Gagal mencadangkan: %1$s</string>
     <string name="restore_success">✅ Berhasil memulihkan %1$d item dari file cadangan!</string>
@@ -200,6 +200,13 @@
     <string name="backup_full_desc">Atau cadangkan semuanya — data yang sama plus gambar (poster kustom dan latar tema Anda) — dalam satu file ZIP.</string>
     <string name="backup_all_button">Cadangkan Semua (.zip)</string>
     <string name="backup_success_zip">✅ Berhasil mencadangkan %1$d item ke file ZIP!</string>
+    <string name="check_for_updates">Periksa Pembaruan</string>
+    <string name="update_available_title">Pembaruan tersedia — v%1$s</string>
+    <string name="update_notes_empty">Tidak ada catatan rilis.</string>
+    <string name="update_download">Unduh</string>
+    <string name="update_later">Nanti Saja</string>
+    <string name="update_up_to_date">Anda sudah memakai versi terbaru.</string>
+    <string name="update_check_failed">Gagal memeriksa pembaruan. Periksa koneksi Anda lalu coba lagi.</string>
 
     <!-- Fitur baru: poster, fetch, season -->
     <string name="poster_source_storage">Upload dari perangkat</string>

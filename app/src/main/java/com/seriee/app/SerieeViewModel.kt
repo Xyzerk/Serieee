@@ -42,6 +42,8 @@ import com.seriee.app.ui.NeoBrutalistColors
 import com.seriee.app.ui.MetroAccent
 import com.seriee.app.ui.MetroColors
 import com.seriee.app.ui.NeoTone
+import com.seriee.app.data.UpdateChecker
+import com.seriee.app.data.UpdateInfo
 import com.seriee.app.data.WatchEvent
 import java.io.ByteArrayInputStream
 import java.util.zip.ZipEntry
@@ -89,6 +91,11 @@ class SerieeViewModel(app: Application) : AndroidViewModel(app) {
     val customHighContrast: Boolean get() = _customHighContrast.value
     private val _customExtras = mutableStateOf(repo.loadCustomExtras())
     val customExtras: CustomThemeExtras get() = _customExtras.value
+
+    // In-app update check (GitHub Releases). Non-null [updateInfo] shows the dialog.
+    private val _updateInfo = mutableStateOf<UpdateInfo?>(null)
+    val updateInfo: UpdateInfo? get() = _updateInfo.value
+    private var updateCheckRunning = false
     private val _reduceTransparency = mutableStateOf(repo.loadReduceTransparency())
     val reduceTransparency: Boolean get() = _reduceTransparency.value
     private val _batterySaverAmoled = mutableStateOf(repo.loadBatterySaverAmoled())
@@ -1116,6 +1123,44 @@ class SerieeViewModel(app: Application) : AndroidViewModel(app) {
             maybeTriggerBackupReminder(finalItems.size, importedDelta = imported.size)
             imported.size
         }
+    }
+
+    /**
+     * Asks GitHub Releases whether a newer Seriee version exists. Automatic
+     * checks run at most once a day, stay silent on failure, and do not re-offer
+     * a version the user already dismissed with "Later"; manual checks always
+     * run and report their outcome with a Toast.
+     */
+    fun checkForUpdates(context: Context, manual: Boolean) {
+        if (updateCheckRunning) return
+        val now = System.currentTimeMillis()
+        if (!manual && now - repo.loadLastUpdateCheckAt() < 24L * 60 * 60 * 1000) return
+        updateCheckRunning = true
+        viewModelScope.launch {
+            val latest = withContext(Dispatchers.IO) { UpdateChecker.fetchLatest() }
+            updateCheckRunning = false
+            repo.saveLastUpdateCheckAt(System.currentTimeMillis())
+            if (latest == null) {
+                if (manual) {
+                    Toast.makeText(context, context.getString(R.string.update_check_failed), Toast.LENGTH_SHORT).show()
+                }
+                return@launch
+            }
+            val newer = UpdateChecker.compareVersions(latest.version, currentVersionName) > 0
+            if (newer) {
+                if (manual || repo.loadSkippedUpdateVersion() != latest.version) {
+                    _updateInfo.value = latest
+                }
+            } else if (manual) {
+                Toast.makeText(context, context.getString(R.string.update_up_to_date), Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    /** Closes the update dialog and remembers the choice for automatic checks. */
+    fun dismissUpdate() {
+        _updateInfo.value?.let { repo.saveSkippedUpdateVersion(it.version) }
+        _updateInfo.value = null
     }
 
     private fun isZipBytes(bytes: ByteArray): Boolean =

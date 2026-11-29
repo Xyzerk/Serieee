@@ -8,6 +8,9 @@ dialog is generated from the `changelog_*` strings in
 
 ### Added
 
+- **In-app update check**: Seriee checks GitHub Releases once a day and offers
+  a newer version with its release notes (the changelog) and a download button.
+  You can also check anytime from the menu: **Check for updates**.
 - **Full backup (.zip)**: Backup & Restore now also offers a full backup that
   packs the usual backup data together with all app-owned images (custom
   posters and the custom theme background) and the custom theme settings into

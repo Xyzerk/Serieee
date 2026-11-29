@@ -45,6 +45,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.CircularProgressIndicator
@@ -211,7 +212,8 @@ fun SerieeOverflowMenu(
     onApiKeys: () -> Unit,
     onImport: () -> Unit,
     onChangelog: () -> Unit,
-    onAbout: () -> Unit
+    onAbout: () -> Unit,
+    onCheckUpdates: () -> Unit
 ) {
     val p = LocalPalette.current
     val context = LocalContext.current
@@ -289,6 +291,13 @@ fun SerieeOverflowMenu(
                     ) {
                         onDismiss()
                         onApiKeys()
+                    }
+                    SettingRow(
+                        icon = Icons.Filled.SystemUpdate,
+                        title = stringResource(R.string.check_for_updates)
+                    ) {
+                        onDismiss()
+                        onCheckUpdates()
                     }
                     HorizontalDivider(color = p.border, thickness = if (p.isNeoBrutalist) 2.dp else 1.dp)
                     Row(

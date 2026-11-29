@@ -23,6 +23,9 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -57,7 +60,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -89,6 +94,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -143,6 +149,8 @@ fun SerieeApp(
     val context = LocalContext.current
     // F2: run the daily automatic backup check once per app start.
     LaunchedEffect(Unit) { vm.maybeAutoBackup(context) }
+    // In-app update check: automatic, at most once a day, silent unless newer.
+    LaunchedEffect(Unit) { vm.checkForUpdates(context, manual = false) }
     val pendingCrash by AppLogger.pendingCrash.collectAsState()
     val crashBackupLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
@@ -369,6 +377,7 @@ fun SerieeApp(
                 },
                 onOpenChangelog = { vm.openChangelog() },
                 onOpenAbout = { showAbout = true },
+                onCheckUpdates = { vm.checkForUpdates(context, manual = true) },
                 onOpenThemeStudio = { showThemeStudio = true },
                 onSchedule = {
                     goToTab(0)
@@ -633,6 +642,10 @@ fun SerieeApp(
         )
     }
 
+    if (vm.updateInfo != null) {
+        UpdateAvailableDialog(vm)
+    }
+
     pendingCrash?.let { report ->
         CrashErrorDialog(
             report = report,
@@ -760,6 +773,44 @@ private fun LiquidAddOrb(
 }
 
 @Composable
+/** Update offer: the GitHub release notes (changelog) with a download action. */
+@Composable
+private fun UpdateAvailableDialog(vm: SerieeViewModel) {
+    val info = vm.updateInfo ?: return
+    val uriHandler = LocalUriHandler.current
+    AlertDialog(
+        onDismissRequest = { vm.dismissUpdate() },
+        title = { Text(stringResource(R.string.update_available_title, info.version)) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 320.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                Text(
+                    if (info.notes.isBlank()) stringResource(R.string.update_notes_empty) else info.notes,
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val target = info.apkUrl ?: info.pageUrl
+                if (target.isNotBlank()) runCatching { uriHandler.openUri(target) }
+                vm.dismissUpdate()
+            }) {
+                Text(stringResource(R.string.update_download))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { vm.dismissUpdate() }) {
+                Text(stringResource(R.string.update_later))
+            }
+        }
+    )
+}
+
 private fun SerieeTopBar(
     vm: SerieeViewModel,
     onOpenNotifications: () -> Unit,
@@ -768,6 +819,7 @@ private fun SerieeTopBar(
     onOpenImport: () -> Unit,
     onOpenChangelog: () -> Unit,
     onOpenAbout: () -> Unit,
+    onCheckUpdates: () -> Unit,
     onOpenThemeStudio: () -> Unit,
     onSchedule: () -> Unit
 ) {
@@ -882,7 +934,8 @@ private fun SerieeTopBar(
                     onApiKeys = onOpenApiKeys,
                     onImport = onOpenImport,
                     onChangelog = onOpenChangelog,
-                    onAbout = onOpenAbout
+                    onAbout = onOpenAbout,
+                    onCheckUpdates = onCheckUpdates
                 )
             }
         }

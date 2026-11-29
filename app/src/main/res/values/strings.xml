@@ -196,7 +196,7 @@
     <string name="merge_data_desc">Adds items from the file without deleting existing ones</string>
     <string name="replace_data">Replace all data</string>
     <string name="replace_data_desc">All current data will be replaced with the backup file contents</string>
-    <string name="pick_backup_file">Pick backup file (.json)</string>
+    <string name="pick_backup_file">Pick backup file (.json / .zip)</string>
     <string name="backup_success">✅ Successfully backed up %1$d items to JSON!</string>
     <string name="backup_failed">Backup failed: %1$s</string>
     <string name="restore_success">✅ Successfully restored %1$d items from backup!</string>
@@ -206,6 +206,13 @@
     <string name="backup_full_desc">Or back up everything — the same data plus images (custom posters and your theme background) — in a single ZIP file.</string>
     <string name="backup_all_button">Back up everything (.zip)</string>
     <string name="backup_success_zip">✅ Successfully backed up %1$d items to ZIP!</string>
+    <string name="check_for_updates">Check for updates</string>
+    <string name="update_available_title">Update available — v%1$s</string>
+    <string name="update_notes_empty">No release notes.</string>
+    <string name="update_download">Download</string>
+    <string name="update_later">Later</string>
+    <string name="update_up_to_date">You are on the latest version.</string>
+    <string name="update_check_failed">Could not check for updates. Check your connection and try again.</string>
 
     <!-- New features: poster, fetch, seasons -->
     <string name="poster_source_storage">Upload from device</string>
