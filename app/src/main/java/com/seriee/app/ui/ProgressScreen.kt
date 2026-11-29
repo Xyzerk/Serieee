@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Alarm
@@ -130,9 +129,9 @@ fun ProgressScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    stringResource(R.string.active_progress),
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    stringResource(R.string.active_progress).let { if (p.isMetro) it.lowercase() else it },
+                    fontSize = if (p.isMetro) 40.sp else 24.sp,
+                    fontWeight = if (p.isMetro) FontWeight.Light else FontWeight.ExtraBold,
                     color = p.text
                 )
                 Text(
@@ -228,7 +227,7 @@ private fun ProgressCard(
 ) {
     val p = LocalPalette.current
     val context = LocalContext.current
-    val shape = remember { RoundedCornerShape(22.dp) }
+    val shape = RoundedCornerShape(22.dp)
     val now = rememberNow()
     // Memoize date-derived strings (they call SimpleDateFormat etc.)
     val badgeText = remember(item.releaseDate, item.status, now) {
@@ -607,6 +606,7 @@ private fun ProgressCard(
                     scaleX = cardScale
                     scaleY = cardScale
                 }
+                .then(if (p.isMetro) Modifier.metroTilt(cardInteraction) else Modifier)
                 .liquidGlass(
                     shape = shape,
                     tint = p.card,
@@ -631,7 +631,7 @@ private fun ProgressCard(
 private fun StreakCard(streakDays: Int, bestStreak: Int, watchDays: Set<String>) {
     val p = LocalPalette.current
     val configuration = LocalConfiguration.current
-    val shape = remember { RoundedCornerShape(22.dp) }
+    val shape = RoundedCornerShape(22.dp)
     // The seven day circles take ~192dp of fixed width; below ~400dp (or with
     // enlarged fonts) the text column is squeezed to ~60dp and wraps mid-word.
     val stacked = configuration.screenWidthDp < 400 || configuration.fontScale > 1.15f

@@ -28,8 +28,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -243,10 +241,10 @@ private fun WelcomePageContent(page: WelcomePage, offset: Float, bob: Float, bre
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                stringResource(page.titleRes),
-                fontSize = 26.sp,
-                lineHeight = 32.sp,
-                fontWeight = FontWeight.ExtraBold,
+                stringResource(page.titleRes).let { if (p.isMetro) it.lowercase() else it },
+                fontSize = if (p.isMetro) 34.sp else 26.sp,
+                lineHeight = if (p.isMetro) 40.sp else 32.sp,
+                fontWeight = if (p.isMetro) FontWeight.Light else FontWeight.ExtraBold,
                 fontFamily = if (p.isNeoBrutalist) FontFamily.Monospace else FontFamily.Default,
                 color = p.text,
                 textAlign = TextAlign.Center

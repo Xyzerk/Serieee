@@ -39,6 +39,8 @@ import com.seriee.app.data.StreakRules
 import com.seriee.app.data.StreakState
 import com.seriee.app.data.ThemePresetCodec
 import com.seriee.app.ui.NeoBrutalistColors
+import com.seriee.app.ui.MetroAccent
+import com.seriee.app.ui.MetroColors
 import com.seriee.app.ui.NeoTone
 import com.seriee.app.data.WatchEvent
 import com.seriee.app.data.WatchHistoryRules
@@ -65,6 +67,10 @@ class SerieeViewModel(app: Application) : AndroidViewModel(app) {
         NeoTone.fromName(repo.loadNeoTone()).also { NeoBrutalistColors.setTone(it) }
     )
     val neoTone: NeoTone get() = _neoTone.value
+    private val _metroAccent = mutableStateOf(
+        MetroAccent.fromName(repo.loadMetroAccent()).also { MetroColors.setAccent(it) }
+    )
+    val metroAccent: MetroAccent get() = _metroAccent.value
     private val _customAccent = mutableStateOf(Color(repo.loadCustomAccent()))
     val customAccent: Color get() = _customAccent.value
     private val _customBackgroundStart = mutableStateOf(Color(repo.loadCustomBackgroundStart()))
@@ -617,6 +623,7 @@ class SerieeViewModel(app: Application) : AndroidViewModel(app) {
         setThemeMode(AppThemeMode.System)
         setThemeStyle(AppThemeStyle.Classic)
         setNeoTone(NeoTone.Yellow)
+        setMetroAccent(MetroAccent.Cyan)
         setReduceTransparency(false)
         com.seriee.app.debug.AppLogger.dismissPendingCrash()
         val ctx = getApplication<Application>()
@@ -627,6 +634,14 @@ class SerieeViewModel(app: Application) : AndroidViewModel(app) {
         if (_themeStyle.value == value) return
         _themeStyle.value = value
         repo.saveTheme(_themeMode.value, _themeStyle.value)
+        scheduleWidgetThemeRefresh()
+    }
+
+    fun setMetroAccent(value: MetroAccent) {
+        if (_metroAccent.value == value) return
+        _metroAccent.value = value
+        MetroColors.setAccent(value)
+        repo.saveMetroAccent(value.name)
         scheduleWidgetThemeRefresh()
     }
 
@@ -782,6 +797,7 @@ class SerieeViewModel(app: Application) : AndroidViewModel(app) {
             highContrast = _customHighContrast.value,
             reduceTransparency = _reduceTransparency.value,
             neoTone = _neoTone.value.name,
+            metroAccent = _metroAccent.value.name,
             extras = _customExtras.value.copy(imagePath = null, imageEnabled = false)
         )
     )
@@ -802,6 +818,11 @@ class SerieeViewModel(app: Application) : AndroidViewModel(app) {
             _neoTone.value = tone
             NeoBrutalistColors.setTone(tone)
             repo.saveNeoTone(tone.name)
+        }
+        MetroAccent.fromName(preset.metroAccent).let { accent ->
+            _metroAccent.value = accent
+            MetroColors.setAccent(accent)
+            repo.saveMetroAccent(accent.name)
         }
         repo.saveTheme(preset.mode, preset.style)
         repo.saveCustomAccent(_customAccent.value.toArgb())

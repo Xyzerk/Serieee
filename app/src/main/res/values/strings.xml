@@ -674,4 +674,29 @@
     <string name="share_pdf_button">Share PDF</string>
     <string name="pdf_export_success">PDF saved: %1$d titles</string>
     <string name="pdf_export_failed">PDF export failed: %1$s</string>
+
+    <!-- Metro theme -->
+    <string name="theme_style_metro">Metro</string>
+    <string name="theme_style_metro_desc">Flat tiles, square corners, light type, one accent</string>
+    <string name="theme_metro_accent">Accent</string>
+    <string name="metro_accent_lime">Lime</string>
+    <string name="metro_accent_green">Green</string>
+    <string name="metro_accent_emerald">Emerald</string>
+    <string name="metro_accent_teal">Teal</string>
+    <string name="metro_accent_cyan">Cyan</string>
+    <string name="metro_accent_cobalt">Cobalt</string>
+    <string name="metro_accent_indigo">Indigo</string>
+    <string name="metro_accent_violet">Violet</string>
+    <string name="metro_accent_pink">Pink</string>
+    <string name="metro_accent_magenta">Magenta</string>
+    <string name="metro_accent_crimson">Crimson</string>
+    <string name="metro_accent_red">Red</string>
+    <string name="metro_accent_orange">Orange</string>
+    <string name="metro_accent_amber">Amber</string>
+    <string name="metro_accent_yellow">Yellow</string>
+    <string name="metro_accent_brown">Brown</string>
+    <string name="metro_accent_olive">Olive</string>
+    <string name="metro_accent_steel">Steel</string>
+    <string name="metro_accent_mauve">Mauve</string>
+    <string name="metro_accent_taupe">Taupe</string>
 </resources>

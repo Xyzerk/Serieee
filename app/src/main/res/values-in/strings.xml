@@ -647,4 +647,29 @@
     <string name="share_pdf_button">Bagikan PDF</string>
     <string name="pdf_export_success">PDF tersimpan: %1$d judul</string>
     <string name="pdf_export_failed">Ekspor PDF gagal: %1$s</string>
+
+    <!-- Metro theme -->
+    <string name="theme_style_metro">Metro</string>
+    <string name="theme_style_metro_desc">Ubin datar, sudut persegi, huruf tipis, satu aksen</string>
+    <string name="theme_metro_accent">Aksen</string>
+    <string name="metro_accent_lime">Lime</string>
+    <string name="metro_accent_green">Hijau</string>
+    <string name="metro_accent_emerald">Zamrud</string>
+    <string name="metro_accent_teal">Teal</string>
+    <string name="metro_accent_cyan">Sian</string>
+    <string name="metro_accent_cobalt">Kobalt</string>
+    <string name="metro_accent_indigo">Indigo</string>
+    <string name="metro_accent_violet">Ungu</string>
+    <string name="metro_accent_pink">Merah muda</string>
+    <string name="metro_accent_magenta">Magenta</string>
+    <string name="metro_accent_crimson">Merah tua</string>
+    <string name="metro_accent_red">Merah</string>
+    <string name="metro_accent_orange">Oranye</string>
+    <string name="metro_accent_amber">Amber</string>
+    <string name="metro_accent_yellow">Kuning</string>
+    <string name="metro_accent_brown">Cokelat</string>
+    <string name="metro_accent_olive">Zaitun</string>
+    <string name="metro_accent_steel">Baja</string>
+    <string name="metro_accent_mauve">Mauve</string>
+    <string name="metro_accent_taupe">Taupe</string>
 </resources>
