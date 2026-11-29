@@ -389,6 +389,19 @@
     <string name="changelog_39">Neo-Brutalism kini punya enam warna pop — kuning, oranye, merah muda, ungu, biru, atau mint — dan widget mengikuti pilihanmu</string>
     <string name="changelog_40">Laporkan Bug di menu tambahan membungkus log aplikasi dan detail perangkat menjadi zip yang bisa dilampirkan ke issue</string>
     <string name="changelog_41">Daftar episode mulai tertutup di formulir edit, dan tekan kembali dua kali melindungi judul baru dari terbuang tanpa sengaja</string>
+    <string name="changelog_42">Tema Metro: gaya terinspirasi Windows Phone dengan ubin datar dan sudut tegas, dalam dua puluh warna aksen — kini jadi bawaan saat pertama kali memasang</string>
+    <string name="changelog_43">Theme Studio menjadikan tema Custom editor penuh: ubah semua warna, tambah foto latar dengan overlay dan blur, dan bagikan tema Anda lewat kode</string>
+    <string name="changelog_44">Kenalan dengan Mungkis, maskot papan clapper yang menyapa perpustakaan kosong, plus logo splash animasi baru</string>
+    <string name="changelog_45">Ikon aplikasi baru — daun dan papan clapper — dan ilustrasi Material 3 baru di tur selamat datang</string>
+    <string name="changelog_46">Cadangan penuh (.zip) mengemas data dan gambar Anda dalam satu file, dan pemulihan kini menerima cadangan .json maupun .zip</string>
+    <string name="changelog_47">Seriee bisa memeriksa pembaruan sendiri: otomatis setiap hari, atau kapan saja dari menu — catatan rilis tampil sebelum Anda mengunduh</string>
+    <string name="changelog_48">Beri nilai dan catatan per episode, dan catat jumlah menonton ulang untuk judul favorit Anda</string>
+    <string name="changelog_49">Tab Kalender untuk jadwal tayang dan tab Jelajahi dengan pilihan trending dan musiman</string>
+    <string name="changelog_50">Susun judul ke dalam daftar kustom Anda sendiri</string>
+    <string name="changelog_51">Sinkronisasi AniList mengirim progres dan nilai Anda ke akun AniList</string>
+    <string name="changelog_52">Cadangan otomatis harian ke folder pilihan Anda, perpustakaan aman tanpa perlu diingat-ingat</string>
+    <string name="changelog_53">Kartu statistik dan kartu per judul yang bisa dibagikan, dengan warna mengikuti posternya</string>
+    <string name="changelog_54">Navigasi dan animasi lebih halus di seluruh aplikasi, dan formulir tambah/edit kini bertanya sebelum membuang perubahan Anda</string>
 
     <!-- ViewModel messages -->
     <string name="reminder_test_message">Pengingat aktif untuk %1$s "%2$s"!</string>
