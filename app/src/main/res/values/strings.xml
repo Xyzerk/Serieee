@@ -189,8 +189,8 @@
     <string name="backup_to_json">Back up to JSON file</string>
     <string name="backup_description">Save your full list of series, episodes, poster covers, and release schedules to a JSON file on your device storage.</string>
     <string name="save_backup_file">Save backup file (.json)</string>
-    <string name="restore_from_json">Restore from JSON file</string>
-    <string name="restore_description">Import a backup JSON file from your device storage. You can merge it with existing data or replace it.</string>
+    <string name="restore_from_json">Restore from backup file</string>
+    <string name="restore_description">Import a backup file (.json, or a full .zip backup with images) from your device storage. You can merge it with existing data or replace it.</string>
     <string name="restore_method">Restore method:</string>
     <string name="merge_data">Merge data (Recommended)</string>
     <string name="merge_data_desc">Adds items from the file without deleting existing ones</string>
@@ -203,6 +203,9 @@
     <string name="restore_failed">Restore failed: %1$s</string>
     <string name="backup_to_json_title">Back up to JSON file</string>
     <string name="backup_to_json_desc">Save your full list of series, episodes, poster covers, and release schedules to a JSON file on your device storage.</string>
+    <string name="backup_full_desc">Or back up everything — the same data plus images (custom posters and your theme background) — in a single ZIP file.</string>
+    <string name="backup_all_button">Back up everything (.zip)</string>
+    <string name="backup_success_zip">✅ Successfully backed up %1$d items to ZIP!</string>
 
     <!-- New features: poster, fetch, seasons -->
     <string name="poster_source_storage">Upload from device</string>

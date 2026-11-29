@@ -183,8 +183,8 @@
     <string name="backup_to_json">Cadangkan ke File JSON</string>
     <string name="backup_description">Simpan seluruh daftar serial, episode, poster cover, dan jadwal tayang ke file JSON di penyimpanan perangkat Anda.</string>
     <string name="save_backup_file">Simpan File Backup (.json)</string>
-    <string name="restore_from_json">Pulihkan dari File JSON</string>
-    <string name="restore_description">Impor kembali file cadangan JSON dari memori HP. Anda dapat menggabungkan dengan data yang ada atau menimpanya.</string>
+    <string name="restore_from_json">Pulihkan dari File Backup</string>
+    <string name="restore_description">Impor kembali file cadangan (.json, atau backup lengkap .zip beserta gambar) dari memori HP. Anda dapat menggabungkan dengan data yang ada atau menimpanya.</string>
     <string name="restore_method">Metode Pemulihan:</string>
     <string name="merge_data">Gabungkan Data (Direkomendasikan)</string>
     <string name="merge_data_desc">Menambah item dari file tanpa menghapus yang sudah ada</string>
@@ -197,6 +197,9 @@
     <string name="restore_failed">Gagal memulihkan: %1$s</string>
     <string name="backup_to_json_title">Cadangkan ke File JSON</string>
     <string name="backup_to_json_desc">Simpan seluruh daftar series, episode, poster cover, dan jadwal tayang ke file JSON di penyimpanan perangkat Anda.</string>
+    <string name="backup_full_desc">Atau cadangkan semuanya — data yang sama plus gambar (poster kustom dan latar tema Anda) — dalam satu file ZIP.</string>
+    <string name="backup_all_button">Cadangkan Semua (.zip)</string>
+    <string name="backup_success_zip">✅ Berhasil mencadangkan %1$d item ke file ZIP!</string>
 
     <!-- Fitur baru: poster, fetch, season -->
     <string name="poster_source_storage">Upload dari perangkat</string>
