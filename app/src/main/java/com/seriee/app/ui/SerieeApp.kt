@@ -41,8 +41,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -265,7 +263,11 @@ fun SerieeApp(
                             )
                         }
                 ) { page ->
-                    Box(Modifier.fillMaxSize()) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .then(if (p.isMetro) Modifier.metroTurnstile(pagerState, page) else Modifier)
+                    ) {
                         when (page) {
                             0 -> ProgressScreen(
                                 list = vm.items,
@@ -678,6 +680,31 @@ private fun LiquidAddOrb(
         }
         return
     }
+    if (p.isMetro) {
+        // A solid accent tile that tips away from the finger.
+        val metroInteraction = remember { MutableInteractionSource() }
+        Box(
+            modifier = Modifier
+                .testTag("fab_add_button")
+                .size(60.dp)
+                .metroTilt(metroInteraction)
+                .background(p.accent)
+                .clickable(
+                    interactionSource = metroInteraction,
+                    indication = null,
+                    onClick = onClick
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                Icons.Filled.Add,
+                contentDescription = stringResource(R.string.add),
+                tint = p.onAccent,
+                modifier = Modifier.size(28.dp)
+            )
+        }
+        return
+    }
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -753,9 +780,10 @@ private fun SerieeTopBar(
             .fillMaxWidth()
             .statusBarsPadding()
             .padding(horizontal = 14.dp, vertical = 6.dp)
-            .glassChrome(p, RoundedCornerShape(28.dp))
-            .height(58.dp)
-            .padding(horizontal = 12.dp),
+            // Metro has no chrome: the header sits straight on the canvas.
+            .then(if (p.isMetro) Modifier else Modifier.glassChrome(p, RoundedCornerShape(28.dp)))
+            .height(if (p.isMetro) 60.dp else 58.dp)
+            .padding(horizontal = if (p.isMetro) 4.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -790,8 +818,14 @@ private fun SerieeTopBar(
             }
             Spacer(Modifier.width(10.dp))
             Text(
-                "Seriee",
-                style = if (p.isNeoBrutalist) {
+                if (p.isMetro) "seriee" else "Seriee",
+                style = if (p.isMetro) {
+                    TextStyle(
+                        color = p.text,
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.Light
+                    )
+                } else if (p.isNeoBrutalist) {
                     TextStyle(
                         color = p.text,
                         fontSize = 22.sp,
@@ -934,7 +968,11 @@ private fun SerieeNavBar(
                         val leftPx = lerp(leftEdgePx(i0), leftEdgePx(i1), frac) + padPx
                         val slotPx = (lerp(itemWeights[i0] * unitPx, itemWeights[i1] * unitPx, frac) - 2 * padPx).coerceAtLeast(0f)
                         val heightPx = (size.height - 2 * padPx).coerceAtLeast(0f)
-                        val radius = if (p.isNeoBrutalist) 6.dp.toPx() else heightPx / 2f
+                        val radius = when {
+                            p.isMetro -> 0f
+                            p.isNeoBrutalist -> 6.dp.toPx()
+                            else -> heightPx / 2f
+                        }
                         val rectSize = Size(slotPx, heightPx)
                         val topLeft = Offset(leftPx, padPx)
                         val corner = CornerRadius(radius, radius)
@@ -1029,7 +1067,7 @@ private fun SerieeNavBar(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    label,
+                                    if (p.isMetro) label.lowercase() else label,
                                     maxLines = 1,
                                     softWrap = false,
                                     fontFamily = if (p.isNeoBrutalist) FontFamily.Monospace else FontFamily.Default,

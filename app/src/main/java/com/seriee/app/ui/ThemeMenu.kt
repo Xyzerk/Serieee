@@ -31,8 +31,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -121,6 +119,31 @@ internal val gradientPresets = listOf(
     GradientPreset(Color(0xFFF59E0B), Color(0xFFEF4444), R.string.theme_gradient_amber_red),
     GradientPreset(Color(0xFF64748B), Color(0xFF0F172A), R.string.theme_gradient_slate_black)
 )
+
+/** Localised TalkBack name for each Metro accent swatch. */
+private val MetroAccent.labelRes: Int
+    get() = when (this) {
+        MetroAccent.Lime -> R.string.metro_accent_lime
+        MetroAccent.Green -> R.string.metro_accent_green
+        MetroAccent.Emerald -> R.string.metro_accent_emerald
+        MetroAccent.Teal -> R.string.metro_accent_teal
+        MetroAccent.Cyan -> R.string.metro_accent_cyan
+        MetroAccent.Cobalt -> R.string.metro_accent_cobalt
+        MetroAccent.Indigo -> R.string.metro_accent_indigo
+        MetroAccent.Violet -> R.string.metro_accent_violet
+        MetroAccent.Pink -> R.string.metro_accent_pink
+        MetroAccent.Magenta -> R.string.metro_accent_magenta
+        MetroAccent.Crimson -> R.string.metro_accent_crimson
+        MetroAccent.Red -> R.string.metro_accent_red
+        MetroAccent.Orange -> R.string.metro_accent_orange
+        MetroAccent.Amber -> R.string.metro_accent_amber
+        MetroAccent.Yellow -> R.string.metro_accent_yellow
+        MetroAccent.Brown -> R.string.metro_accent_brown
+        MetroAccent.Olive -> R.string.metro_accent_olive
+        MetroAccent.Steel -> R.string.metro_accent_steel
+        MetroAccent.Mauve -> R.string.metro_accent_mauve
+        MetroAccent.Taupe -> R.string.metro_accent_taupe
+    }
 
 /** Localised TalkBack name for each Neo-Brutalism tone swatch. */
 private val NeoTone.labelRes: Int
@@ -446,6 +469,7 @@ private fun ThemePage(
                 targetValue = when {
                     !isSelected -> Color.Transparent
                     p.isNeoBrutalist -> NeoBrutalistColors.Yellow
+                    p.isMetro -> p.accent
                     else -> p.accentSoft
                 },
                 animationSpec = tween(SerieeMotion.quick, easing = SerieeMotion.StandardEasing),
@@ -483,6 +507,7 @@ private fun ThemePage(
                         color = when {
                             p.isNeoBrutalist && isSelected -> NeoBrutalistColors.Black
                             p.isNeoBrutalist -> p.text
+                            p.isMetro && isSelected -> p.onAccent
                             isSelected -> p.accent
                             else -> p.text
                         }
@@ -490,7 +515,11 @@ private fun ThemePage(
                     Text(
                         stringResource(style.descriptionRes),
                         fontSize = 10.sp,
-                        color = if (p.isNeoBrutalist && isSelected) NeoBrutalistColors.Black.copy(alpha = 0.78f) else p.muted,
+                        color = when {
+                            p.isNeoBrutalist && isSelected -> NeoBrutalistColors.Black.copy(alpha = 0.78f)
+                            p.isMetro && isSelected -> p.onAccent.copy(alpha = 0.85f)
+                            else -> p.muted
+                        },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -499,9 +528,61 @@ private fun ThemePage(
                     Icon(
                         Icons.Filled.Check,
                         contentDescription = null,
-                        tint = if (p.isNeoBrutalist) NeoBrutalistColors.Black else p.accent,
+                        tint = when {
+                            p.isNeoBrutalist -> NeoBrutalistColors.Black
+                            p.isMetro -> p.onAccent
+                            else -> p.accent
+                        },
                         modifier = Modifier.size(18.dp)
                     )
+                }
+            }
+            if (style == AppThemeStyle.Metro && isSelected) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(start = 58.dp, end = 16.dp, top = 8.dp, bottom = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        stringResource(R.string.theme_metro_accent),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = p.text
+                    )
+                    // Twenty accents, seven per row.
+                    MetroAccent.entries.chunked(7).forEach { rowAccents ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            rowAccents.forEach { accent ->
+                                val accentSelected = accent == vm.metroAccent
+                                val accentLabel = stringResource(accent.labelRes)
+                                Box(
+                                    modifier = Modifier
+                                        .size(30.dp)
+                                        .background(accent.color)
+                                        .then(
+                                            if (accentSelected) Modifier.border(2.dp, p.text) else Modifier
+                                        )
+                                        // Colour swatches have no text, so name them for TalkBack.
+                                        .semantics { contentDescription = accentLabel }
+                                        .selectable(
+                                            selected = accentSelected,
+                                            role = Role.RadioButton
+                                        ) { vm.setMetroAccent(accent) },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (accentSelected) {
+                                        Icon(
+                                            Icons.Filled.Check,
+                                            contentDescription = null,
+                                            tint = contrastOn(accent.color),
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
             if (style == AppThemeStyle.NeoBrutalism && isSelected) {
@@ -687,6 +768,24 @@ private fun ThemeSwatch(
                     .clip(RoundedCornerShape(3.dp))
                     .background(NeoBrutalistColors.Yellow)
                     .border(1.5.dp, NeoBrutalistColors.Black, RoundedCornerShape(3.dp))
+            )
+        }
+        return
+    }
+    if (style == AppThemeStyle.Metro) {
+        // A flat tile with a single accent square, outlined so white-on-white stays visible.
+        Box(
+            modifier = Modifier
+                .size(30.dp)
+                .background(palette.bg)
+                .border(1.dp, LocalPalette.current.muted.copy(alpha = 0.6f))
+        ) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(3.dp)
+                    .size(11.dp)
+                    .background(MetroColors.accent)
             )
         }
         return

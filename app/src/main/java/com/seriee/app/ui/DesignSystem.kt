@@ -32,8 +32,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
@@ -98,12 +96,16 @@ object SerieeType {
     )
 }
 
+/**
+ * Shared corner tokens. They are getters, not stored values, so each read goes
+ * through [RoundedCornerShape] and picks up Metro's square corners.
+ */
 object SerieeShape {
-    val pill = RoundedCornerShape(50)
-    val chip = RoundedCornerShape(14.dp)
-    val field = RoundedCornerShape(16.dp)
-    val card = RoundedCornerShape(22.dp)
-    val sheet = RoundedCornerShape(28.dp)
+    val pill get() = RoundedCornerShape(50)
+    val chip get() = RoundedCornerShape(14.dp)
+    val field get() = RoundedCornerShape(16.dp)
+    val card get() = RoundedCornerShape(22.dp)
+    val sheet get() = RoundedCornerShape(28.dp)
 }
 
 object SerieeSpace {
@@ -358,6 +360,8 @@ fun Modifier.glassChrome(
     p: SeriePalette,
     shape: Shape
 ): Modifier = composed {
+    // Metro chrome is a flat solid bar: no border, no shadow, no glass.
+    if (p.isMetro) return@composed this.background(p.surface)
     if (p.isNeoBrutalist) {
         return@composed this.neoBrutalist(
             backgroundColor = p.surface,
@@ -637,9 +641,13 @@ fun SectionHeader(
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                title,
-                fontSize = 15.sp,
-                fontWeight = if (p.isNeoBrutalist) FontWeight.ExtraBold else FontWeight.Bold,
+                if (p.isMetro) title.lowercase() else title,
+                fontSize = if (p.isMetro) 22.sp else 15.sp,
+                fontWeight = when {
+                    p.isMetro -> FontWeight.Light
+                    p.isNeoBrutalist -> FontWeight.ExtraBold
+                    else -> FontWeight.Bold
+                },
                 color = p.text
             )
             if (subtitle != null) {
@@ -684,6 +692,35 @@ fun IconPillButton(
                 // OffWhite is a light surface even in dark Neo-Brutalism, so the
                 // palette's light text colour would be almost invisible here.
                 tint = tint ?: NeoBrutalistColors.Black,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+        return
+    }
+    if (p.isMetro) {
+        // Windows Phone app-bar button: a thin ring that fills while pressed.
+        val metroInteraction = remember { MutableInteractionSource() }
+        val metroPressed by metroInteraction.collectIsPressedAsState()
+        val ring = tint ?: p.text
+        Box(
+            modifier = modifier
+                .size(38.dp)
+                .metroTilt(metroInteraction)
+                .clip(TrueCircleShape)
+                .background(if (metroPressed) ring else Color.Transparent)
+                .border(2.dp, ring, TrueCircleShape)
+                .clickable(
+                    interactionSource = metroInteraction,
+                    indication = null,
+                    role = Role.Button,
+                    onClick = onClick
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                icon,
+                contentDescription = contentDescription,
+                tint = if (metroPressed) p.bg else ring,
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -959,7 +996,7 @@ fun SegmentedTabs(
                 .drawBehind {
                     val tabWidth = size.width / labels.size
                     val left = tabWidth * animatedIndex
-                    val corner = CornerRadius(size.height / 2f)
+                    val corner = if (p.isMetro) CornerRadius.Zero else CornerRadius(size.height / 2f)
                     drawRoundRect(
                         brush = Brush.horizontalGradient(listOf(p.primary, p.accent)),
                         topLeft = Offset(left, 0f),
@@ -1069,6 +1106,7 @@ fun PrimaryButton(
                 scaleX = scale
                 scaleY = scale
             }
+            .then(if (p.isMetro) Modifier.metroTilt(interaction) else Modifier)
             .liquidGlass(
                 shape = SerieeShape.pill,
                 tint = tintColor,
@@ -1160,6 +1198,7 @@ fun SecondaryButton(
                 scaleX = scale
                 scaleY = scale
             }
+            .then(if (p.isMetro) Modifier.metroTilt(interaction) else Modifier)
             .liquidGlass(
                 shape = SerieeShape.pill,
                 tint = if (p.isGlass) {
@@ -1357,7 +1396,8 @@ fun GradientProgressBar(
                     drawRoundRect(
                         brush = Brush.horizontalGradient(fillColors),
                         size = Size(fillW, size.height),
-                        cornerRadius = CornerRadius(size.height / 2f, size.height / 2f)
+                        cornerRadius = if (p.isMetro) CornerRadius.Zero
+                        else CornerRadius(size.height / 2f, size.height / 2f)
                     )
                 }
             }
@@ -1388,6 +1428,28 @@ fun StatusBadge(status: WatchStatus, modifier: Modifier = Modifier) {
                     fontSize = 10.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = NeoBrutalistColors.Black
+                )
+            }
+        }
+        return
+    }
+    if (p.isMetro) {
+        // A solid status tile with white type, like a Metro live-tile label.
+        Box(
+            modifier = modifier
+                .background(color)
+                .padding(horizontal = 8.dp, vertical = 3.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (status == WatchStatus.Completed) {
+                    Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(10.dp))
+                    Spacer(Modifier.width(3.dp))
+                }
+                Text(
+                    stringResource(status.labelRes).uppercase(),
+                    style = MetroLabelStyle,
+                    fontSize = 10.sp,
+                    color = Color.White
                 )
             }
         }

@@ -8,6 +8,12 @@ dialog is generated from the `changelog_*` strings in
 
 ### Added
 
+- **Metro**, a new theme style inspired by Windows Phone: pure black or white
+  canvas, flat solid tiles, light lower-case headings, square corners on every
+  surface and dialog, ring-style app-bar buttons, and tiles that tilt away from
+  your finger. Choose from twenty accent colours; page swipes use a turnstile
+  transition. Light and dark modes are both supported, and the accent is
+  included in shareable theme codes.
 - **Theme Studio**, a full-screen editor opened from the Custom theme: live
   preview, per-token colours (text, secondary text, cards, panels, borders,
   success, warning, danger, info, reminder, stars), a background photo with

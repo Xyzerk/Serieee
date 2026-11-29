@@ -36,8 +36,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.Alarm
@@ -856,6 +854,7 @@ private fun GridItem(
                 scaleX = gridScale
                 scaleY = gridScale
             }
+            .then(if (p.isMetro) Modifier.metroTilt(gridInteraction) else Modifier)
             .clickable(
                 interactionSource = gridInteraction,
                 indication = null,
@@ -900,7 +899,7 @@ private fun ListItem(
 ) {
     val p = LocalPalette.current
     val context = LocalContext.current
-    val shape = remember { RoundedCornerShape(22.dp) }
+    val shape = RoundedCornerShape(22.dp)
     val now = rememberNow()
     val detailedCountdown = remember(item.releaseDate, now) {
         ReminderScheduler.countdownDetailedText(context, item.releaseDate, now)
@@ -1115,6 +1114,7 @@ private fun ListItem(
                     scaleX = listScale
                     scaleY = listScale
                 }
+                .then(if (p.isMetro) Modifier.metroTilt(listInteraction) else Modifier)
                 .liquidGlass(
                     shape = shape,
                     tint = p.card,
