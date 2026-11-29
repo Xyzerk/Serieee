@@ -58,6 +58,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+internal fun resolveBackupDestination(filesDir: java.io.File, entryName: String): java.io.File? {
+    if (!entryName.startsWith("files/")) return null
+    val root = filesDir.canonicalFile
+    val destination = java.io.File(root, entryName.removePrefix("files/")).canonicalFile
+    return destination.takeIf {
+        it.path.startsWith(root.path + java.io.File.separator)
+    }
+}
+
 class SerieeViewModel(app: Application) : AndroidViewModel(app) {
 
     private val repo = SerieeRepository(app)
@@ -1216,13 +1225,8 @@ class SerieeViewModel(app: Application) : AndroidViewModel(app) {
                         extractedBytes += data.size
                     }
                     entry.name.startsWith("files/") && !entry.isDirectory -> {
-                        val rel = entry.name.removePrefix("files/")
-                        val dest = java.io.File(app.filesDir, rel)
-                        val root = app.filesDir.canonicalFile
-                        val canonicalDest = dest.canonicalFile
-                        if (canonicalDest.path == root.path ||
-                            canonicalDest.path.startsWith(root.path + java.io.File.separator)
-                        ) {
+                        val dest = resolveBackupDestination(app.filesDir, entry.name)
+                        if (dest != null) {
                             if (entry.size > MAX_RESTORED_FILE_BYTES) {
                                 error(getApplication<Application>().getString(R.string.error_read_backup))
                             }
