@@ -183,20 +183,30 @@
     <string name="backup_to_json">Cadangkan ke File JSON</string>
     <string name="backup_description">Simpan seluruh daftar serial, episode, poster cover, dan jadwal tayang ke file JSON di penyimpanan perangkat Anda.</string>
     <string name="save_backup_file">Simpan File Backup (.json)</string>
-    <string name="restore_from_json">Pulihkan dari File JSON</string>
-    <string name="restore_description">Impor kembali file cadangan JSON dari memori HP. Anda dapat menggabungkan dengan data yang ada atau menimpanya.</string>
+    <string name="restore_from_json">Pulihkan dari File Backup</string>
+    <string name="restore_description">Impor kembali file cadangan (.json, atau backup lengkap .zip beserta gambar) dari memori HP. Anda dapat menggabungkan dengan data yang ada atau menimpanya.</string>
     <string name="restore_method">Metode Pemulihan:</string>
     <string name="merge_data">Gabungkan Data (Direkomendasikan)</string>
     <string name="merge_data_desc">Menambah item dari file tanpa menghapus yang sudah ada</string>
     <string name="replace_data">Timpa / Ganti Seluruh Data</string>
     <string name="replace_data_desc">Semua data sekarang akan diganti dengan isi file cadangan</string>
-    <string name="pick_backup_file">Pilih File Cadangan (.json)</string>
+    <string name="pick_backup_file">Pilih File Cadangan (.json / .zip)</string>
     <string name="backup_success">✅ Berhasil mencadangkan %1$d item ke file JSON!</string>
     <string name="backup_failed">Gagal mencadangkan: %1$s</string>
     <string name="restore_success">✅ Berhasil memulihkan %1$d item dari file cadangan!</string>
     <string name="restore_failed">Gagal memulihkan: %1$s</string>
     <string name="backup_to_json_title">Cadangkan ke File JSON</string>
     <string name="backup_to_json_desc">Simpan seluruh daftar series, episode, poster cover, dan jadwal tayang ke file JSON di penyimpanan perangkat Anda.</string>
+    <string name="backup_full_desc">Atau cadangkan semuanya — data yang sama plus gambar (poster kustom dan latar tema Anda) — dalam satu file ZIP.</string>
+    <string name="backup_all_button">Cadangkan Semua (.zip)</string>
+    <string name="backup_success_zip">✅ Berhasil mencadangkan %1$d item ke file ZIP!</string>
+    <string name="check_for_updates">Periksa Pembaruan</string>
+    <string name="update_available_title">Pembaruan tersedia — v%1$s</string>
+    <string name="update_notes_empty">Tidak ada catatan rilis.</string>
+    <string name="update_download">Unduh</string>
+    <string name="update_later">Nanti Saja</string>
+    <string name="update_up_to_date">Anda sudah memakai versi terbaru.</string>
+    <string name="update_check_failed">Gagal memeriksa pembaruan. Periksa koneksi Anda lalu coba lagi.</string>
 
     <!-- Fitur baru: poster, fetch, season -->
     <string name="poster_source_storage">Upload dari perangkat</string>
@@ -272,6 +282,7 @@
     <string name="about_license_link">Baca lisensi</string>
     <string name="about_third_party_link">Pemberitahuan pihak ketiga</string>
     <string name="about_source">Kode sumber di GitHub</string>
+    <string name="about_contributors">Kontributor</string>
     <string name="about_disclaimer">Seriee tidak berafiliasi dengan Netflix, Bilibili, YouTube, TMDB, atau layanan streaming lain. Aplikasi ini tidak menyimpan atau menyediakan konten berhak cipta; tautan pemutaran mengarah ke layanan yang sudah Anda gunakan.</string>
     <string name="about_close">Tutup</string>
     <string name="about_open_link">Buka tautan</string>
@@ -378,6 +389,19 @@
     <string name="changelog_39">Neo-Brutalism kini punya enam warna pop — kuning, oranye, merah muda, ungu, biru, atau mint — dan widget mengikuti pilihanmu</string>
     <string name="changelog_40">Laporkan Bug di menu tambahan membungkus log aplikasi dan detail perangkat menjadi zip yang bisa dilampirkan ke issue</string>
     <string name="changelog_41">Daftar episode mulai tertutup di formulir edit, dan tekan kembali dua kali melindungi judul baru dari terbuang tanpa sengaja</string>
+    <string name="changelog_42">Tema Metro: gaya terinspirasi Windows Phone dengan ubin datar dan sudut tegas, dalam dua puluh warna aksen — kini jadi bawaan saat pertama kali memasang</string>
+    <string name="changelog_43">Theme Studio menjadikan tema Custom editor penuh: ubah semua warna, tambah foto latar dengan overlay dan blur, dan bagikan tema Anda lewat kode</string>
+    <string name="changelog_44">Kenalan dengan Mungkis, maskot papan clapper yang menyapa perpustakaan kosong, plus logo splash animasi baru</string>
+    <string name="changelog_45">Ikon aplikasi baru — daun dan papan clapper — dan ilustrasi Material 3 baru di tur selamat datang</string>
+    <string name="changelog_46">Cadangan penuh (.zip) mengemas data dan gambar Anda dalam satu file, dan pemulihan kini menerima cadangan .json maupun .zip</string>
+    <string name="changelog_47">Seriee bisa memeriksa pembaruan sendiri: otomatis setiap hari, atau kapan saja dari menu — catatan rilis tampil sebelum Anda mengunduh</string>
+    <string name="changelog_48">Beri nilai dan catatan per episode, dan catat jumlah menonton ulang untuk judul favorit Anda</string>
+    <string name="changelog_49">Tab Kalender untuk jadwal tayang dan tab Jelajahi dengan pilihan trending dan musiman</string>
+    <string name="changelog_50">Susun judul ke dalam daftar kustom Anda sendiri</string>
+    <string name="changelog_51">Sinkronisasi AniList mengirim progres dan nilai Anda ke akun AniList</string>
+    <string name="changelog_52">Cadangan otomatis harian ke folder pilihan Anda, perpustakaan aman tanpa perlu diingat-ingat</string>
+    <string name="changelog_53">Kartu statistik dan kartu per judul yang bisa dibagikan, dengan warna mengikuti posternya</string>
+    <string name="changelog_54">Navigasi dan animasi lebih halus di seluruh aplikasi, dan formulir tambah/edit kini bertanya sebelum membuang perubahan Anda</string>
 
     <!-- ViewModel messages -->
     <string name="reminder_test_message">Pengingat aktif untuk %1$s "%2$s"!</string>
@@ -476,6 +500,18 @@
     <!-- Insights -->
     <string name="insights_title">Wawasan</string>
     <string name="insights_subtitle">Ringkasan aktivitas menontonmu</string>
+    <string name="insights_share_button">Bagikan statistik</string>
+    <string name="insights_share_card_title">Statistik Tontonan Saya</string>
+    <string name="insights_share_library_titles">Judul di pustaka</string>
+    <string name="insights_share_episodes_watched">Episode ditonton</string>
+    <string name="insights_share_movies_watched">Film selesai</string>
+    <string name="insights_share_estimated_time">Perkiraan waktu</string>
+    <string name="insights_share_hours_value">%1$d jam</string>
+    <string name="insights_share_completed_titles">Judul tamat</string>
+    <string name="insights_share_completion_rate">Tingkat penyelesaian</string>
+    <string name="insights_share_average_rating">Rata-rata rating</string>
+    <string name="insights_share_rating_value">%1$.1f / 5</string>
+    <string name="insights_share_intent_text">Statistik tontonan saya dari Seriee</string>
     <string name="insights_stat_episodes">Episode ditonton</string>
     <string name="insights_stat_hours">Perkiraan jam</string>
     <string name="insights_stat_completion">Selesai</string>
@@ -647,4 +683,29 @@
     <string name="share_pdf_button">Bagikan PDF</string>
     <string name="pdf_export_success">PDF tersimpan: %1$d judul</string>
     <string name="pdf_export_failed">Ekspor PDF gagal: %1$s</string>
+
+    <!-- Metro theme -->
+    <string name="theme_style_metro">Metro</string>
+    <string name="theme_style_metro_desc">Ubin datar, sudut persegi, huruf tipis, satu aksen</string>
+    <string name="theme_metro_accent">Aksen</string>
+    <string name="metro_accent_lime">Lime</string>
+    <string name="metro_accent_green">Hijau</string>
+    <string name="metro_accent_emerald">Zamrud</string>
+    <string name="metro_accent_teal">Teal</string>
+    <string name="metro_accent_cyan">Sian</string>
+    <string name="metro_accent_cobalt">Kobalt</string>
+    <string name="metro_accent_indigo">Indigo</string>
+    <string name="metro_accent_violet">Ungu</string>
+    <string name="metro_accent_pink">Merah muda</string>
+    <string name="metro_accent_magenta">Magenta</string>
+    <string name="metro_accent_crimson">Merah tua</string>
+    <string name="metro_accent_red">Merah</string>
+    <string name="metro_accent_orange">Oranye</string>
+    <string name="metro_accent_amber">Amber</string>
+    <string name="metro_accent_yellow">Kuning</string>
+    <string name="metro_accent_brown">Cokelat</string>
+    <string name="metro_accent_olive">Zaitun</string>
+    <string name="metro_accent_steel">Baja</string>
+    <string name="metro_accent_mauve">Mauve</string>
+    <string name="metro_accent_taupe">Taupe</string>
 </resources>

@@ -23,6 +23,9 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,8 +44,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -59,7 +60,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -91,6 +94,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -145,6 +149,8 @@ fun SerieeApp(
     val context = LocalContext.current
     // F2: run the daily automatic backup check once per app start.
     LaunchedEffect(Unit) { vm.maybeAutoBackup(context) }
+    // In-app update check: automatic, at most once a day, silent unless newer.
+    LaunchedEffect(Unit) { vm.checkForUpdates(context, manual = false) }
     val pendingCrash by AppLogger.pendingCrash.collectAsState()
     val crashBackupLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
@@ -265,7 +271,11 @@ fun SerieeApp(
                             )
                         }
                 ) { page ->
-                    Box(Modifier.fillMaxSize()) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .then(if (p.isMetro) Modifier.metroTurnstile(pagerState, page) else Modifier)
+                    ) {
                         when (page) {
                             0 -> ProgressScreen(
                                 list = vm.items,
@@ -367,6 +377,7 @@ fun SerieeApp(
                 },
                 onOpenChangelog = { vm.openChangelog() },
                 onOpenAbout = { showAbout = true },
+                onCheckUpdates = { vm.checkForUpdates(context, manual = true) },
                 onOpenThemeStudio = { showThemeStudio = true },
                 onSchedule = {
                     goToTab(0)
@@ -631,6 +642,10 @@ fun SerieeApp(
         )
     }
 
+    if (vm.updateInfo != null) {
+        UpdateAvailableDialog(vm)
+    }
+
     pendingCrash?.let { report ->
         CrashErrorDialog(
             report = report,
@@ -673,6 +688,31 @@ private fun LiquidAddOrb(
                 Icons.Filled.Add,
                 contentDescription = stringResource(R.string.add),
                 tint = NeoBrutalistColors.Black,
+                modifier = Modifier.size(28.dp)
+            )
+        }
+        return
+    }
+    if (p.isMetro) {
+        // A solid accent tile that tips away from the finger.
+        val metroInteraction = remember { MutableInteractionSource() }
+        Box(
+            modifier = Modifier
+                .testTag("fab_add_button")
+                .size(60.dp)
+                .metroTilt(metroInteraction)
+                .background(p.accent)
+                .clickable(
+                    interactionSource = metroInteraction,
+                    indication = null,
+                    onClick = onClick
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                Icons.Filled.Add,
+                contentDescription = stringResource(R.string.add),
+                tint = p.onAccent,
                 modifier = Modifier.size(28.dp)
             )
         }
@@ -732,6 +772,44 @@ private fun LiquidAddOrb(
     }
 }
 
+/** Update offer: the GitHub release notes (changelog) with a download action. */
+@Composable
+private fun UpdateAvailableDialog(vm: SerieeViewModel) {
+    val info = vm.updateInfo ?: return
+    val uriHandler = LocalUriHandler.current
+    AlertDialog(
+        onDismissRequest = { vm.dismissUpdate() },
+        title = { Text(stringResource(R.string.update_available_title, info.version)) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 320.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                Text(
+                    if (info.notes.isBlank()) stringResource(R.string.update_notes_empty) else info.notes,
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val target = info.apkUrl ?: info.pageUrl
+                if (target.isNotBlank()) runCatching { uriHandler.openUri(target) }
+                vm.dismissUpdate()
+            }) {
+                Text(stringResource(R.string.update_download))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { vm.dismissUpdate() }) {
+                Text(stringResource(R.string.update_later))
+            }
+        }
+    )
+}
+
 @Composable
 private fun SerieeTopBar(
     vm: SerieeViewModel,
@@ -741,6 +819,7 @@ private fun SerieeTopBar(
     onOpenImport: () -> Unit,
     onOpenChangelog: () -> Unit,
     onOpenAbout: () -> Unit,
+    onCheckUpdates: () -> Unit,
     onOpenThemeStudio: () -> Unit,
     onSchedule: () -> Unit
 ) {
@@ -753,9 +832,10 @@ private fun SerieeTopBar(
             .fillMaxWidth()
             .statusBarsPadding()
             .padding(horizontal = 14.dp, vertical = 6.dp)
-            .glassChrome(p, RoundedCornerShape(28.dp))
-            .height(58.dp)
-            .padding(horizontal = 12.dp),
+            // Metro has no chrome: the header sits straight on the canvas.
+            .then(if (p.isMetro) Modifier else Modifier.glassChrome(p, RoundedCornerShape(28.dp)))
+            .height(if (p.isMetro) 60.dp else 58.dp)
+            .padding(horizontal = if (p.isMetro) 4.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -791,7 +871,13 @@ private fun SerieeTopBar(
             Spacer(Modifier.width(10.dp))
             Text(
                 "Seriee",
-                style = if (p.isNeoBrutalist) {
+                style = if (p.isMetro) {
+                    TextStyle(
+                        color = p.text,
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.Light
+                    )
+                } else if (p.isNeoBrutalist) {
                     TextStyle(
                         color = p.text,
                         fontSize = 22.sp,
@@ -848,7 +934,8 @@ private fun SerieeTopBar(
                     onApiKeys = onOpenApiKeys,
                     onImport = onOpenImport,
                     onChangelog = onOpenChangelog,
-                    onAbout = onOpenAbout
+                    onAbout = onOpenAbout,
+                    onCheckUpdates = onCheckUpdates
                 )
             }
         }
@@ -934,7 +1021,11 @@ private fun SerieeNavBar(
                         val leftPx = lerp(leftEdgePx(i0), leftEdgePx(i1), frac) + padPx
                         val slotPx = (lerp(itemWeights[i0] * unitPx, itemWeights[i1] * unitPx, frac) - 2 * padPx).coerceAtLeast(0f)
                         val heightPx = (size.height - 2 * padPx).coerceAtLeast(0f)
-                        val radius = if (p.isNeoBrutalist) 6.dp.toPx() else heightPx / 2f
+                        val radius = when {
+                            p.isMetro -> 0f
+                            p.isNeoBrutalist -> 6.dp.toPx()
+                            else -> heightPx / 2f
+                        }
                         val rectSize = Size(slotPx, heightPx)
                         val topLeft = Offset(leftPx, padPx)
                         val corner = CornerRadius(radius, radius)
@@ -1029,7 +1120,7 @@ private fun SerieeNavBar(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    label,
+                                    if (p.isMetro) label.lowercase() else label,
                                     maxLines = 1,
                                     softWrap = false,
                                     fontFamily = if (p.isNeoBrutalist) FontFamily.Monospace else FontFamily.Default,

@@ -39,8 +39,15 @@ import com.seriee.app.data.StreakRules
 import com.seriee.app.data.StreakState
 import com.seriee.app.data.ThemePresetCodec
 import com.seriee.app.ui.NeoBrutalistColors
+import com.seriee.app.ui.MetroAccent
+import com.seriee.app.ui.MetroColors
 import com.seriee.app.ui.NeoTone
+import com.seriee.app.data.UpdateChecker
+import com.seriee.app.data.UpdateInfo
 import com.seriee.app.data.WatchEvent
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 import com.seriee.app.data.WatchHistoryRules
 import com.seriee.app.data.WatchStatus
 import com.seriee.app.widget.SerieeWidgetProvider
@@ -50,6 +57,32 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+internal fun resolveBackupDestination(filesDir: java.io.File, entryName: String): java.io.File? {
+    if (!entryName.startsWith("files/")) return null
+    val relativePath = entryName.removePrefix("files/")
+    val separator = relativePath.indexOf('/')
+    if (separator <= 0 || separator != relativePath.lastIndexOf('/')) return null
+    val directoryName = when (relativePath.substring(0, separator)) {
+        "posters" -> "posters"
+        "theme" -> "theme"
+        else -> return null
+    }
+    val fileName = relativePath.substring(separator + 1)
+    if (!SAFE_BACKUP_FILE_NAME.matches(fileName)) return null
+
+    val root = filesDir.canonicalFile.toPath()
+    val destination = java.io.File(root.toFile(), "$directoryName/$fileName")
+        .canonicalFile
+        .toPath()
+        .normalize()
+    if (!destination.startsWith(root)) return null
+    val directory = java.io.File(root.toFile(), directoryName).canonicalFile.toPath()
+    if (destination.parent != directory) return null
+    return destination.toFile()
+}
+
+private val SAFE_BACKUP_FILE_NAME = Regex("[A-Za-z0-9_-][A-Za-z0-9._-]{0,255}")
 
 class SerieeViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -65,6 +98,10 @@ class SerieeViewModel(app: Application) : AndroidViewModel(app) {
         NeoTone.fromName(repo.loadNeoTone()).also { NeoBrutalistColors.setTone(it) }
     )
     val neoTone: NeoTone get() = _neoTone.value
+    private val _metroAccent = mutableStateOf(
+        MetroAccent.fromName(repo.loadMetroAccent()).also { MetroColors.setAccent(it) }
+    )
+    val metroAccent: MetroAccent get() = _metroAccent.value
     private val _customAccent = mutableStateOf(Color(repo.loadCustomAccent()))
     val customAccent: Color get() = _customAccent.value
     private val _customBackgroundStart = mutableStateOf(Color(repo.loadCustomBackgroundStart()))
@@ -79,6 +116,11 @@ class SerieeViewModel(app: Application) : AndroidViewModel(app) {
     val customHighContrast: Boolean get() = _customHighContrast.value
     private val _customExtras = mutableStateOf(repo.loadCustomExtras())
     val customExtras: CustomThemeExtras get() = _customExtras.value
+
+    // In-app update check (GitHub Releases). Non-null [updateInfo] shows the dialog.
+    private val _updateInfo = mutableStateOf<UpdateInfo?>(null)
+    val updateInfo: UpdateInfo? get() = _updateInfo.value
+    private var updateCheckRunning = false
     private val _reduceTransparency = mutableStateOf(repo.loadReduceTransparency())
     val reduceTransparency: Boolean get() = _reduceTransparency.value
     private val _batterySaverAmoled = mutableStateOf(repo.loadBatterySaverAmoled())
@@ -617,6 +659,7 @@ class SerieeViewModel(app: Application) : AndroidViewModel(app) {
         setThemeMode(AppThemeMode.System)
         setThemeStyle(AppThemeStyle.Classic)
         setNeoTone(NeoTone.Yellow)
+        setMetroAccent(MetroAccent.Cyan)
         setReduceTransparency(false)
         com.seriee.app.debug.AppLogger.dismissPendingCrash()
         val ctx = getApplication<Application>()
@@ -627,6 +670,14 @@ class SerieeViewModel(app: Application) : AndroidViewModel(app) {
         if (_themeStyle.value == value) return
         _themeStyle.value = value
         repo.saveTheme(_themeMode.value, _themeStyle.value)
+        scheduleWidgetThemeRefresh()
+    }
+
+    fun setMetroAccent(value: MetroAccent) {
+        if (_metroAccent.value == value) return
+        _metroAccent.value = value
+        MetroColors.setAccent(value)
+        repo.saveMetroAccent(value.name)
         scheduleWidgetThemeRefresh()
     }
 
@@ -782,6 +833,7 @@ class SerieeViewModel(app: Application) : AndroidViewModel(app) {
             highContrast = _customHighContrast.value,
             reduceTransparency = _reduceTransparency.value,
             neoTone = _neoTone.value.name,
+            metroAccent = _metroAccent.value.name,
             extras = _customExtras.value.copy(imagePath = null, imageEnabled = false)
         )
     )
@@ -802,6 +854,11 @@ class SerieeViewModel(app: Application) : AndroidViewModel(app) {
             _neoTone.value = tone
             NeoBrutalistColors.setTone(tone)
             repo.saveNeoTone(tone.name)
+        }
+        MetroAccent.fromName(preset.metroAccent).let { accent ->
+            _metroAccent.value = accent
+            MetroColors.setAccent(accent)
+            repo.saveMetroAccent(accent.name)
         }
         repo.saveTheme(preset.mode, preset.style)
         repo.saveCustomAccent(_customAccent.value.toArgb())
@@ -1007,50 +1064,253 @@ class SerieeViewModel(app: Application) : AndroidViewModel(app) {
             } ?: error(getApplication<Application>().getString(R.string.error_open_output))
             items.size
         }.onSuccess {
-            repo.saveLastBackupAt(System.currentTimeMillis())
-            repo.savePendingBackupPrompt(false)
-            repo.saveBackupPromptedAtCount(items.size)
-            showBackupReminder = false
+            markBackupExported()
         }
     }
 
-    fun importBackup(context: Context, uri: Uri, replace: Boolean): Result<Int> {
+    private fun markBackupExported() {
+        repo.saveLastBackupAt(System.currentTimeMillis())
+        repo.savePendingBackupPrompt(false)
+        repo.saveBackupPromptedAtCount(items.size)
+        showBackupReminder = false
+    }
+
+    /**
+     * Full backup: the same backup.json as [exportBackup], plus the custom theme
+     * extras and every app-owned image file (custom posters, theme background),
+     * packed into one .zip so a restore on a fresh install brings images back too.
+     */
+    fun exportFullBackup(context: Context, uri: Uri): Result<Int> {
         return runCatching {
-            val raw = context.contentResolver.openInputStream(uri)?.use { input ->
-                input.bufferedReader(Charsets.UTF_8).readText()
-            } ?: error(getApplication<Application>().getString(R.string.error_read_backup))
-            val payload = repo.importBackupJson(raw)
-            val imported = payload.items
-            if (imported.isEmpty()) error(getApplication<Application>().getString(R.string.error_empty_backup))
-
-            val finalItems = if (replace) {
-                imported
-            } else {
-                val importedIds = imported.map { it.id }.toSet()
-                imported + items.filterNot { it.id in importedIds }
-            }
-            commit(finalItems)
-            // Replace restores the file's history (or clears it); merge unions both sides.
-            val restoredHistory = if (replace) {
-                WatchHistoryRules.trim(payload.history ?: emptyList())
-            } else {
-                WatchHistoryRules.trim(history + (payload.history ?: emptyList()))
-            }
-            history = restoredHistory
-            repo.saveHistory(restoredHistory)
-            // Import may have restored streak history (v3 backups).
-            _streakDays.value = repo.loadStreakDays()
-            _bestStreak.value = repo.loadBestStreak()
-            _watchDays.value = repo.loadWatchDays()
-
-            // Reschedule active reminders
-            finalItems.forEach { item ->
-                if (item.reminderEnabled) {
-                    com.seriee.app.reminder.ReminderScheduler.scheduleReminder(getApplication(), item)
+            val app = getApplication<Application>()
+            val out = context.contentResolver.openOutputStream(uri)
+                ?: error(getApplication<Application>().getString(R.string.error_open_output))
+            ZipOutputStream(out.buffered()).use { zip ->
+                zip.putNextEntry(ZipEntry("backup.json"))
+                zip.write(repo.exportBackupJson(items, history).toByteArray(Charsets.UTF_8))
+                zip.closeEntry()
+                zip.putNextEntry(ZipEntry("theme_extras.json"))
+                zip.write(_customExtras.value.toJson().toByteArray(Charsets.UTF_8))
+                zip.closeEntry()
+                for (dirName in listOf("posters", "theme")) {
+                    val dir = java.io.File(app.filesDir, dirName)
+                    dir.listFiles()?.filter { it.isFile }?.sortedBy { it.name }?.forEach { f ->
+                        zip.putNextEntry(ZipEntry("files/$dirName/${f.name}"))
+                        f.inputStream().use { it.copyTo(zip) }
+                        zip.closeEntry()
+                    }
                 }
             }
-            maybeTriggerBackupReminder(finalItems.size, importedDelta = imported.size)
-            imported.size
+            items.size
+        }.onSuccess {
+            markBackupExported()
         }
+    }
+
+    fun importBackup(
+        context: Context,
+        uri: Uri,
+        replace: Boolean,
+        onResult: (Result<Int>) -> Unit
+    ) {
+        viewModelScope.launch {
+            val payloadResult = withContext(Dispatchers.IO) {
+                runCatching {
+                    val input = context.contentResolver.openInputStream(uri)
+                        ?: error(getApplication<Application>().getString(R.string.error_read_backup))
+                    val raw = input.buffered().use { buffered ->
+                        val signature = ByteArray(2)
+                        val read = buffered.read(signature)
+                        val isZip = read == 2 &&
+                            signature[0] == 0x50.toByte() &&
+                            signature[1] == 0x4B.toByte()
+                        if (isZip) {
+                            val signatureAndRemainder = java.io.SequenceInputStream(
+                                java.io.ByteArrayInputStream(signature),
+                                buffered
+                            )
+                            extractFullBackup(signatureAndRemainder)
+                        } else {
+                            val plainInput = java.io.SequenceInputStream(
+                                java.io.ByteArrayInputStream(signature, 0, read.coerceAtLeast(0)),
+                                buffered
+                            )
+                            plainInput.readLimitedBytes(MAX_PLAIN_BACKUP_BYTES)
+                                .toString(Charsets.UTF_8)
+                        }
+                    }
+                    repo.importBackupJson(raw)
+                }
+            }
+
+            val result = withContext(Dispatchers.Main) {
+                payloadResult.mapCatching { payload ->
+                    val imported = payload.items
+                    if (imported.isEmpty()) error(getApplication<Application>().getString(R.string.error_empty_backup))
+
+                    val finalItems = if (replace) {
+                        imported
+                    } else {
+                        val importedIds = imported.map { it.id }.toSet()
+                        imported + items.filterNot { it.id in importedIds }
+                    }
+                    commit(finalItems)
+                    val restoredHistory = if (replace) {
+                        WatchHistoryRules.trim(payload.history ?: emptyList())
+                    } else {
+                        WatchHistoryRules.trim(history + (payload.history ?: emptyList()))
+                    }
+                    history = restoredHistory
+                    repo.saveHistory(restoredHistory)
+                    _streakDays.value = repo.loadStreakDays()
+                    _bestStreak.value = repo.loadBestStreak()
+                    _watchDays.value = repo.loadWatchDays()
+
+                    finalItems.forEach { item ->
+                        if (item.reminderEnabled) {
+                            com.seriee.app.reminder.ReminderScheduler.scheduleReminder(getApplication(), item)
+                        }
+                    }
+                    maybeTriggerBackupReminder(finalItems.size, importedDelta = imported.size)
+                    imported.size
+                }
+            }
+            onResult(result)
+        }
+    }
+
+    /**
+     * Asks GitHub Releases whether a newer Seriee version exists. Automatic
+     * checks run at most once a day, stay silent on failure, and do not re-offer
+     * a version the user already dismissed with "Later"; manual checks always
+     * run and report their outcome with a Toast.
+     */
+    fun checkForUpdates(context: Context, manual: Boolean) {
+        if (updateCheckRunning) return
+        val now = System.currentTimeMillis()
+        if (!manual && now - repo.loadLastUpdateCheckAt() < 24L * 60 * 60 * 1000) return
+        updateCheckRunning = true
+        viewModelScope.launch {
+            val latest = withContext(Dispatchers.IO) { UpdateChecker.fetchLatest() }
+            updateCheckRunning = false
+            repo.saveLastUpdateCheckAt(System.currentTimeMillis())
+            if (latest == null) {
+                if (manual) {
+                    Toast.makeText(context, context.getString(R.string.update_check_failed), Toast.LENGTH_SHORT).show()
+                }
+                return@launch
+            }
+            val newer = UpdateChecker.compareVersions(latest.version, currentVersionName) > 0
+            if (newer) {
+                if (manual || repo.loadSkippedUpdateVersion() != latest.version) {
+                    _updateInfo.value = latest
+                }
+            } else if (manual) {
+                Toast.makeText(context, context.getString(R.string.update_up_to_date), Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    /** Closes the update dialog and remembers the choice for automatic checks. */
+    fun dismissUpdate() {
+        _updateInfo.value?.let { repo.saveSkippedUpdateVersion(it.version) }
+        _updateInfo.value = null
+    }
+
+    /**
+     * Unpacks a full backup (.zip): returns the backup.json text, writes bundled
+     * files (custom posters, theme background) back into app storage, and restores
+     * the custom theme extras so a restored background image shows up again.
+     */
+    private fun extractFullBackup(input: java.io.InputStream): String {
+        val app = getApplication<Application>()
+        var backupJson: String? = null
+        var extrasJson: String? = null
+        var extractedBytes = 0L
+        ZipInputStream(input.buffered()).use { zip ->
+            var entry = zip.nextEntry
+            while (entry != null) {
+                when {
+                    entry.name == "backup.json" -> {
+                        val data = zip.readLimitedBytes(MAX_BACKUP_JSON_BYTES)
+                        backupJson = data.toString(Charsets.UTF_8)
+                        extractedBytes += data.size
+                    }
+                    entry.name == "theme_extras.json" -> {
+                        val data = zip.readLimitedBytes(MAX_THEME_EXTRAS_BYTES)
+                        extrasJson = data.toString(Charsets.UTF_8)
+                        extractedBytes += data.size
+                    }
+                    entry.name.startsWith("files/") && !entry.isDirectory -> {
+                        val dest = resolveBackupDestination(app.filesDir, entry.name)
+                        if (dest != null) {
+                            if (entry.size > MAX_RESTORED_FILE_BYTES) {
+                                error(getApplication<Application>().getString(R.string.error_read_backup))
+                            }
+                            dest.parentFile?.mkdirs()
+                            dest.outputStream().use { out ->
+                                val copied = zip.copyLimitedTo(out, MAX_RESTORED_FILE_BYTES)
+                                extractedBytes += copied
+                                if (extractedBytes > MAX_RESTORED_TOTAL_BYTES) {
+                                    dest.delete()
+                                    error(getApplication<Application>().getString(R.string.error_read_backup))
+                                }
+                            }
+                        }
+                    }
+                    else -> zip.copyLimitedTo(java.io.ByteArrayOutputStream(), MAX_UNKNOWN_ENTRY_BYTES)
+                }
+                zip.closeEntry()
+                entry = zip.nextEntry
+            }
+        }
+        val json = backupJson
+            ?: error(getApplication<Application>().getString(R.string.error_read_backup))
+        if (extrasJson != null) {
+            val extras = CustomThemeExtras.fromJson(extrasJson)
+            val restored = extras.imagePath?.let { old ->
+                val f = java.io.File(app.filesDir, "theme/" + java.io.File(old).name)
+                if (f.exists()) extras.copy(imagePath = f.absolutePath) else extras
+            } ?: extras
+            _customExtras.value = restored
+            repo.saveCustomExtras(restored)
+        }
+        return json
+    }
+
+    private fun java.io.InputStream.readLimitedBytes(limit: Int): ByteArray {
+        val output = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        var total = 0
+        while (true) {
+            val count = read(buffer)
+            if (count < 0) break
+            total += count
+            if (total > limit) error(getApplication<Application>().getString(R.string.error_read_backup))
+            output.write(buffer, 0, count)
+        }
+        return output.toByteArray()
+    }
+
+    private fun java.io.InputStream.copyLimitedTo(out: java.io.OutputStream, limit: Long): Long {
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        var copied = 0L
+        while (true) {
+            val count = read(buffer)
+            if (count < 0) break
+            copied += count
+            if (copied > limit) error(getApplication<Application>().getString(R.string.error_read_backup))
+            out.write(buffer, 0, count)
+        }
+        return copied
+    }
+
+    companion object {
+        private const val MAX_PLAIN_BACKUP_BYTES = 64 * 1024 * 1024
+        private const val MAX_BACKUP_JSON_BYTES = 64 * 1024 * 1024
+        private const val MAX_THEME_EXTRAS_BYTES = 1024 * 1024
+        private const val MAX_RESTORED_FILE_BYTES = 50 * 1024 * 1024L
+        private const val MAX_RESTORED_TOTAL_BYTES = 500 * 1024 * 1024L
+        private const val MAX_UNKNOWN_ENTRY_BYTES = 1024 * 1024L
     }
 }

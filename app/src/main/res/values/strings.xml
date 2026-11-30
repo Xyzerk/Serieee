@@ -189,20 +189,30 @@
     <string name="backup_to_json">Back up to JSON file</string>
     <string name="backup_description">Save your full list of series, episodes, poster covers, and release schedules to a JSON file on your device storage.</string>
     <string name="save_backup_file">Save backup file (.json)</string>
-    <string name="restore_from_json">Restore from JSON file</string>
-    <string name="restore_description">Import a backup JSON file from your device storage. You can merge it with existing data or replace it.</string>
+    <string name="restore_from_json">Restore from backup file</string>
+    <string name="restore_description">Import a backup file (.json, or a full .zip backup with images) from your device storage. You can merge it with existing data or replace it.</string>
     <string name="restore_method">Restore method:</string>
     <string name="merge_data">Merge data (Recommended)</string>
     <string name="merge_data_desc">Adds items from the file without deleting existing ones</string>
     <string name="replace_data">Replace all data</string>
     <string name="replace_data_desc">All current data will be replaced with the backup file contents</string>
-    <string name="pick_backup_file">Pick backup file (.json)</string>
+    <string name="pick_backup_file">Pick backup file (.json / .zip)</string>
     <string name="backup_success">✅ Successfully backed up %1$d items to JSON!</string>
     <string name="backup_failed">Backup failed: %1$s</string>
     <string name="restore_success">✅ Successfully restored %1$d items from backup!</string>
     <string name="restore_failed">Restore failed: %1$s</string>
     <string name="backup_to_json_title">Back up to JSON file</string>
     <string name="backup_to_json_desc">Save your full list of series, episodes, poster covers, and release schedules to a JSON file on your device storage.</string>
+    <string name="backup_full_desc">Or back up everything — the same data plus images (custom posters and your theme background) — in a single ZIP file.</string>
+    <string name="backup_all_button">Back up everything (.zip)</string>
+    <string name="backup_success_zip">✅ Successfully backed up %1$d items to ZIP!</string>
+    <string name="check_for_updates">Check for updates</string>
+    <string name="update_available_title">Update available — v%1$s</string>
+    <string name="update_notes_empty">No release notes.</string>
+    <string name="update_download">Download</string>
+    <string name="update_later">Later</string>
+    <string name="update_up_to_date">You are on the latest version.</string>
+    <string name="update_check_failed">Could not check for updates. Check your connection and try again.</string>
 
     <!-- New features: poster, fetch, seasons -->
     <string name="poster_source_storage">Upload from device</string>
@@ -274,6 +284,7 @@
     <string name="about_license_link">Read the license</string>
     <string name="about_third_party_link">Third-party notices</string>
     <string name="about_source">Source code on GitHub</string>
+    <string name="about_contributors">Contributors</string>
     <string name="about_disclaimer">Seriee is not affiliated with Netflix, Bilibili, YouTube, TMDB, or any other streaming service. It does not host or provide copyrighted content; playback links point to services you already use.</string>
     <string name="about_close">Close</string>
     <string name="about_open_link">Open link</string>
@@ -379,6 +390,19 @@
     <string name="changelog_39">Neo-Brutalism now comes in six pop tones — yellow, orange, pink, purple, blue, or mint — and the widget follows your choice</string>
     <string name="changelog_40">Report Bug in the overflow menu bundles the app logs and device details into a zip you can attach to an issue</string>
     <string name="changelog_41">Episode lists start collapsed in the edit form, and a second back press protects a new title from being discarded by accident</string>
+    <string name="changelog_42">Metro theme: a Windows Phone-inspired style with flat tiles and square corners, in twenty accent colours — now the default on first install</string>
+    <string name="changelog_43">Theme Studio turns Custom into a full editor: recolour every token, add a background photo with overlay and blur, and share your theme with a code</string>
+    <string name="changelog_44">Meet Mungkis, the clapperboard mascot who greets empty libraries, plus a new animated splash logo</string>
+    <string name="changelog_45">A new app icon — a leaf and clapperboard — and fresh Material 3 illustrations on the welcome tour</string>
+    <string name="changelog_46">Full backup (.zip) packs your data and images into one file, and restore now accepts both .json and .zip backups</string>
+    <string name="changelog_47">Seriee can check for updates itself: a daily automatic check, or anytime from the menu — release notes included before you download</string>
+    <string name="changelog_48">Rate and note individual episodes, and keep a rewatch count for titles you return to</string>
+    <string name="changelog_49">A Calendar tab for airing schedules and a Discover tab with trending and seasonal picks</string>
+    <string name="changelog_50">Organise titles into your own custom lists</string>
+    <string name="changelog_51">AniList sync pushes your progress and scores to your AniList account</string>
+    <string name="changelog_52">Automatic daily backups to a folder you choose, so your library stays safe without thinking about it</string>
+    <string name="changelog_53">Shareable stats cards and per-title share cards that borrow their colours from the poster</string>
+    <string name="changelog_54">Smoother navigation and motion throughout, and the add/edit form now asks before discarding your changes</string>
 
     <!-- Current release, in display order. The What's New dialog and the
          release-notes generator in .github/workflows/build-apk.yml both read
@@ -386,19 +410,18 @@
          strings and listing them here. Never renumber existing changelog_N
          entries: the numbering is monotonic across releases. -->
     <string-array name="changelog_current">
-        <item>@string/changelog_29</item>
-        <item>@string/changelog_30</item>
-        <item>@string/changelog_31</item>
-        <item>@string/changelog_32</item>
-        <item>@string/changelog_33</item>
-        <item>@string/changelog_34</item>
-        <item>@string/changelog_35</item>
-        <item>@string/changelog_36</item>
-        <item>@string/changelog_37</item>
-        <item>@string/changelog_38</item>
-        <item>@string/changelog_39</item>
-        <item>@string/changelog_40</item>
-        <item>@string/changelog_41</item>
+        <item>@string/changelog_42</item>
+        <item>@string/changelog_44</item>
+        <item>@string/changelog_45</item>
+        <item>@string/changelog_46</item>
+        <item>@string/changelog_47</item>
+        <item>@string/changelog_48</item>
+        <item>@string/changelog_49</item>
+        <item>@string/changelog_50</item>
+        <item>@string/changelog_51</item>
+        <item>@string/changelog_52</item>
+        <item>@string/changelog_53</item>
+        <item>@string/changelog_54</item>
     </string-array>
 
     <!-- ViewModel messages -->
@@ -498,6 +521,18 @@
     <!-- Insights -->
     <string name="insights_title">Insights</string>
     <string name="insights_subtitle">Your watching at a glance</string>
+    <string name="insights_share_button">Share stats</string>
+    <string name="insights_share_card_title">My Watch Stats</string>
+    <string name="insights_share_library_titles">Titles in library</string>
+    <string name="insights_share_episodes_watched">Episodes watched</string>
+    <string name="insights_share_movies_watched">Movies completed</string>
+    <string name="insights_share_estimated_time">Estimated time</string>
+    <string name="insights_share_hours_value">%1$d h</string>
+    <string name="insights_share_completed_titles">Titles completed</string>
+    <string name="insights_share_completion_rate">Completion rate</string>
+    <string name="insights_share_average_rating">Average rating</string>
+    <string name="insights_share_rating_value">%1$.1f / 5</string>
+    <string name="insights_share_intent_text">My watch stats from Seriee</string>
     <string name="insights_stat_episodes">Episodes watched</string>
     <string name="insights_stat_hours">Estimated hours</string>
     <string name="insights_stat_completion">Completed</string>
@@ -674,4 +709,29 @@
     <string name="share_pdf_button">Share PDF</string>
     <string name="pdf_export_success">PDF saved: %1$d titles</string>
     <string name="pdf_export_failed">PDF export failed: %1$s</string>
+
+    <!-- Metro theme -->
+    <string name="theme_style_metro">Metro</string>
+    <string name="theme_style_metro_desc">Flat tiles, square corners, light type, one accent</string>
+    <string name="theme_metro_accent">Accent</string>
+    <string name="metro_accent_lime">Lime</string>
+    <string name="metro_accent_green">Green</string>
+    <string name="metro_accent_emerald">Emerald</string>
+    <string name="metro_accent_teal">Teal</string>
+    <string name="metro_accent_cyan">Cyan</string>
+    <string name="metro_accent_cobalt">Cobalt</string>
+    <string name="metro_accent_indigo">Indigo</string>
+    <string name="metro_accent_violet">Violet</string>
+    <string name="metro_accent_pink">Pink</string>
+    <string name="metro_accent_magenta">Magenta</string>
+    <string name="metro_accent_crimson">Crimson</string>
+    <string name="metro_accent_red">Red</string>
+    <string name="metro_accent_orange">Orange</string>
+    <string name="metro_accent_amber">Amber</string>
+    <string name="metro_accent_yellow">Yellow</string>
+    <string name="metro_accent_brown">Brown</string>
+    <string name="metro_accent_olive">Olive</string>
+    <string name="metro_accent_steel">Steel</string>
+    <string name="metro_accent_mauve">Mauve</string>
+    <string name="metro_accent_taupe">Taupe</string>
 </resources>

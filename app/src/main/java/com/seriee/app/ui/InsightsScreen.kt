@@ -22,8 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Star
@@ -100,8 +98,8 @@ fun InsightsScreen(
             Column(Modifier.fillMaxWidth().staggeredEntrance(0), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     stringResource(R.string.insights_title),
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = if (p.isMetro) 40.sp else 24.sp,
+                    fontWeight = if (p.isMetro) FontWeight.Light else FontWeight.ExtraBold,
                     color = p.text
                 )
                 Text(
@@ -113,7 +111,7 @@ fun InsightsScreen(
                 // F8: share the stats as an image card.
                 val shareContext = LocalContext.current
                 TextButton(onClick = { shareStatsCard(shareContext, insights) }) {
-                    Text("Bagikan Statistik", fontSize = 13.sp)
+                    Text(stringResource(R.string.insights_share_button), fontSize = 13.sp)
                 }
             }
         }

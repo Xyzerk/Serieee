@@ -6,8 +6,26 @@ dialog is generated from the `changelog_*` strings in
 
 ## [Unreleased]
 
+## [0.6.0-stable] — 2026-11-29
+
 ### Added
 
+- **In-app update check**: Seriee checks GitHub Releases once a day and offers
+  a newer version with its release notes (the changelog) and a download button.
+  You can also check anytime from the menu: **Check for updates**.
+- **Full backup (.zip)**: Backup & Restore now also offers a full backup that
+  packs the usual backup data together with all app-owned images (custom
+  posters and the custom theme background) and the custom theme settings into
+  a single ZIP file. Restore accepts both the plain .json backup and the full
+  .zip format.
+- **Metro is now the default theme style on first install.** It can be changed
+  anytime in the theme menu; a style you already picked is never overridden.
+- **Metro**, a new theme style inspired by Windows Phone: pure black or white
+  canvas, flat solid tiles, light lower-case headings, square corners on every
+  surface and dialog, ring-style app-bar buttons, and tiles that tilt away from
+  your finger. Choose from twenty accent colours; page swipes use a turnstile
+  transition. Light and dark modes are both supported, and the accent is
+  included in shareable theme codes.
 - **Theme Studio**, a full-screen editor opened from the Custom theme: live
   preview, per-token colours (text, secondary text, cards, panels, borders,
   success, warning, danger, info, reminder, stars), a background photo with
@@ -30,6 +48,28 @@ dialog is generated from the `changelog_*` strings in
   airing date, with the episode number in the notification. The alarm is
   re-armed whenever the airing schedule refreshes and cancelled once the source
   reports the show has finished.
+- **Per-episode ratings and notes**, keyed by season and episode, plus a
+  rewatch count on every title.
+- **Calendar tab** with airing schedules, and a **Discover tab** with trending
+  and seasonal picks from AniList and TVmaze.
+- **Custom lists**: organise titles into your own named lists on top of the
+  built-in statuses.
+- **AniList sync**: push watched progress and scores to your AniList account
+  with your own OAuth token.
+- **Daily automatic backup** to a storage folder you choose, written when the
+  last backup is more than a day old.
+- **Shareable stats card** (a 1080×1350 image of your Insights) and per-title
+  share cards whose colours are sampled from the poster.
+- **New app icon**: a green leaf in front of a clapperboard, drawn from the
+  owner's artwork; the in-app mark stays theme-adaptive and the "Seriee"
+  wordmark is unchanged.
+- **"Mungkis"**, a living clapperboard mascot (Compose-drawn, spring-animated)
+  on the first-run empty states, and an animated **Lottie splash logo**.
+- **Contributors** section on the About page: eggBrainX and Xyzerk, linked to
+  their GitHub profiles.
+- Real episode durations are taken from AniList when available, and the Detail
+  screen gained a release countdown, rating/year filter sliders, and a PDF
+  export of the library.
 
 ### Changed
 
@@ -39,6 +79,14 @@ dialog is generated from the `changelog_*` strings in
   The background image file itself stays device-local and is never shared.
 - The top-bar fade over a custom background image uses the readability scrim
   instead of a solid band, and the palette honours the new colour overrides.
+- The bottom nav bar was rebuilt around a single motion source: only the
+  active tab shows its label, long library titles scroll (marquee) instead of
+  wrapping, and tab switches fire one light haptic.
+- Motion was overhauled across the app — one shared set of springs and easings
+  for list entrances, page changes, and press feedback — and the add/edit form
+  now asks before discarding unsaved changes from any exit (back, close,
+  cancel, or swipe-down), for new and edited titles alike.
+- Detail screens borrow dynamic colours from the title's poster.
 
 ### Fixed
 
@@ -73,6 +121,8 @@ dialog is generated from the `changelog_*` strings in
   episode 1181) now use the reported next-episode number instead of the
   12-episode form default, and episode numbers above 999 are accepted when
   matching video files.
+- Sharing a stats or title card no longer crashes: the shared PNG folder is
+  now declared in the FileProvider paths.
 
 ## [0.5.0] — 2026-11-16
 
