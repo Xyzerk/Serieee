@@ -57,6 +57,12 @@ data class MetadataResult(
     val type: MediaType = MediaType.Series,
     /** Season number per entry in [seasonEpisodeCounts] (parallel list). Empty = [1]. */
     val seasonNumbers: List<Int> = emptyList(),
+    /** AniList popularity count; 0 when the source does not expose it. */
+    val popularity: Int = 0,
+    /** AniList 0-100 average score; 0 when unrated. */
+    val averageScore: Int = 0,
+    /** Source format (TV, MOVIE, OVA…); null when unknown. */
+    val format: String? = null,
     /** Epoch millis of the first air time when the source exposes it. */
     val releaseAt: Long? = null,
     /** Nothing has aired yet (exactly `!airingStarted` for AniList/TVmaze). */
@@ -118,7 +124,10 @@ internal fun mapAniListMedia(media: JSONObject, query: String): MetadataResult? 
     // so the form gets that number instead of falling back to its 12-episode
     // default.
     val inferredTotal = totalFromSource ?: nextEpisodeRaw?.takeIf { it > 1 }
-    val isMovie = media.optString("format").equals("MOVIE", ignoreCase = true)
+    val formatName = media.optString("format").takeIf { it.isNotBlank() }
+    val popularity = media.optInt("popularity", 0)
+    val averageScore = media.optInt("averageScore", 0)
+    val isMovie = formatName.equals("MOVIE", ignoreCase = true)
     val mediaType = if (isMovie) MediaType.Movie else MediaType.Series
     // AniList models each season as its own entry ("…Season 4"). Its `season`
     // field is the release season (WINTER/SPRING…), not the sequel number,
@@ -169,6 +178,9 @@ internal fun mapAniListMedia(media: JSONObject, query: String): MetadataResult? 
         year = year,
         type = mediaType,
         seasonNumbers = seasonNumbers,
+        popularity = popularity,
+        averageScore = averageScore,
+        format = formatName,
         releaseAt = if (info.airingStarted) null else info.nextAirAt ?: startAt,
         upcoming = !info.airingStarted,
         altTitles = altTitles,
