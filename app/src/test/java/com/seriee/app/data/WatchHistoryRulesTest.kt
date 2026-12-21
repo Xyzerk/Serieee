@@ -71,4 +71,69 @@ class WatchHistoryRulesTest {
 
         assertEquals(1, WatchHistoryRules.trim(events, now).size)
     }
+
+    @Test
+    fun groupByDay_duplicateTuplesYieldUniqueKeys() {
+        val events = listOf(
+            event(episode = 5, watchedAt = now),
+            event(episode = 5, watchedAt = now),
+            event(episode = 6, watchedAt = now)
+        )
+        val groups = WatchHistoryRules.groupByDay(events, java.time.ZoneId.of("UTC"))
+        val keys = groups.flatMap { it.events }
+            .map { "${it.itemId}-${it.season}-${it.episode}-${it.watchedAt}" }
+        assertEquals(keys.size, keys.distinct().size)
+        assertEquals(2, keys.size)
+    }
+
+    @Test
+    fun groupByDay_emptyInputStaysEmpty() {
+        assertTrue(WatchHistoryRules.groupByDay(emptyList(), java.time.ZoneId.of("UTC")).isEmpty())
+    }
+
+    @Test
+    fun groupByDay_groupsAndOrdersNewestFirst() {
+        val zone = java.time.ZoneId.of("UTC")
+        // 1_800_000_000_000 ms is 2027-01-15T08:00:00Z; offsets stay inside distinct UTC days.
+        val events = listOf(
+            event(episode = 1, watchedAt = now - 2 * day),
+            event(episode = 3, watchedAt = now),
+            event(episode = 2, watchedAt = now - 3_600_000L),
+            event(episode = 4, watchedAt = now - day)
+        )
+        val groups = WatchHistoryRules.groupByDay(events, zone)
+        assertEquals(3, groups.size)
+        assertEquals(
+            listOf(
+                java.time.LocalDate.of(2027, 1, 15),
+                java.time.LocalDate.of(2027, 1, 14),
+                java.time.LocalDate.of(2027, 1, 13)
+            ),
+            groups.map { it.date }
+        )
+        assertEquals(listOf(3, 2), groups.first().events.map { it.episode })
+        assertEquals(listOf(4), groups[1].events.map { it.episode })
+        assertEquals(listOf(1), groups[2].events.map { it.episode })
+    }
+
+    @Test
+    fun groupByDay_usesTheGivenZoneForDayBoundaries() {
+        // 2027-01-15T23:30:00Z is already 2027-01-16 in Asia/Jakarta (UTC+7).
+        val lateUtc = now + 15 * 3_600_000L + 1_800_000L
+        val events = listOf(event(episode = 1, watchedAt = lateUtc))
+        val utc = WatchHistoryRules.groupByDay(events, java.time.ZoneId.of("UTC"))
+        val jakarta = WatchHistoryRules.groupByDay(events, java.time.ZoneId.of("Asia/Jakarta"))
+        assertEquals(java.time.LocalDate.of(2027, 1, 15), utc.single().date)
+        assertEquals(java.time.LocalDate.of(2027, 1, 16), jakarta.single().date)
+    }
+
+    @Test
+    fun groupByDay_giantTimestampIsSkippedInsteadOfHeadingTheList() {
+        val events = listOf(
+            event(episode = 1, watchedAt = Long.MAX_VALUE),
+            event(episode = 2, watchedAt = now)
+        )
+        val groups = WatchHistoryRules.groupByDay(events, java.time.ZoneId.of("UTC"))
+        assertEquals(listOf(2), groups.flatMap { it.events }.map { it.episode })
+    }
 }
