@@ -29,6 +29,23 @@
     <!-- Media types / statuses -->
     <string name="type_series">Series</string>
     <string name="type_movie">Movie</string>
+
+    <!-- Discover / seasonal chart -->
+    <string name="discover_seasonal_chart">Seasonal chart</string>
+    <string name="discover_retry">Retry</string>
+    <string name="season_winter">Winter</string>
+    <string name="season_spring">Spring</string>
+    <string name="season_summer">Summer</string>
+    <string name="season_fall">Fall</string>
+    <string name="chart_previous_season">Previous season</string>
+    <string name="chart_next_season">Next season</string>
+    <string name="chart_sort_popularity">Popularity</string>
+    <string name="chart_sort_score">Score</string>
+    <string name="chart_sort_airing">Airing</string>
+    <string name="chart_filter_all">All</string>
+    <string name="chart_empty">No titles in this season.</string>
+    <string name="chart_load_failed">Failed to load the chart.</string>
+
     <string name="status_watching">Watching</string>
     <string name="status_completed">Completed</string>
     <string name="status_plan_to_watch">Plan to Watch</string>
