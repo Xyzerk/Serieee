@@ -2,6 +2,8 @@ package com.seriee.app.data
 
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -30,5 +32,19 @@ class AniListMappingTest {
         assertEquals(0, r.popularity)
         assertEquals(0, r.averageScore)
         assertEquals(null, r.format)
+    }
+
+    @Test
+    fun `page info reports whether more pages exist`() {
+        val json = JSONObject("""{"data":{"Page":{"pageInfo":{"hasNextPage":true},"media":[]}}}""")
+        val (rows, hasNext) = parseAniListPageWithInfo(json, "")
+        assertTrue(hasNext)
+        assertTrue(rows.isEmpty())
+    }
+
+    @Test
+    fun `missing page info means no next page`() {
+        val json = JSONObject("""{"data":{"Page":{"media":[]}}}""")
+        assertFalse(parseAniListPageWithInfo(json, "").second)
     }
 }
