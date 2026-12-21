@@ -192,8 +192,8 @@ fun displayName(context: Context, uri: Uri): String? {
     }
 }
 
-fun relativeTime(context: Context, ts: Long): String {
-    val diff = System.currentTimeMillis() - ts
+fun relativeTime(context: Context, ts: Long, nowMs: Long = System.currentTimeMillis()): String {
+    val diff = nowMs - ts
     val minutes = diff / 60_000
     val hours = minutes / 60
     val days = hours / 24

@@ -11,6 +11,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.delay
 
 /**
@@ -38,3 +41,7 @@ fun rememberNow(intervalMs: Long = 60_000L): Long {
         }
     }.value
 }
+
+/** Local calendar date of [nowMs] in [zone]; keep it keyed to the ticking clock. */
+internal fun todayAt(nowMs: Long, zone: ZoneId): LocalDate =
+    Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
