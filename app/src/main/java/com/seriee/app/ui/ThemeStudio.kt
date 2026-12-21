@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ContentPaste
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.WarningAmber
@@ -53,6 +54,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -154,6 +156,7 @@ fun ThemeStudioDialog(
     var expandedKey by remember { mutableStateOf<String?>(null) }
     var pickingArtwork by remember { mutableStateOf(false) }
     var codeMessage by remember { mutableStateOf<Int?>(null) }
+    var showGallery by rememberSaveable { mutableStateOf(false) }
 
     val imagePicker = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
@@ -432,6 +435,10 @@ fun ThemeStudioDialog(
                             codeMessage = R.string.theme_code_copied
                         }
                         CodeRow(
+                            icon = Icons.Filled.GridView,
+                            label = stringResource(R.string.theme_gallery_title)
+                        ) { showGallery = true }
+                        CodeRow(
                             icon = Icons.Filled.ContentPaste,
                             label = stringResource(R.string.theme_paste_code)
                         ) {
@@ -451,6 +458,20 @@ fun ThemeStudioDialog(
                 }
             }
         }
+    }
+
+    if (showGallery) {
+        ThemeGalleryDialog(
+            onApplyCode = { code ->
+                showGallery = false
+                codeMessage = if (vm.applyThemeCode(code)) {
+                    R.string.theme_code_applied
+                } else {
+                    R.string.theme_code_invalid
+                }
+            },
+            onDismiss = { showGallery = false }
+        )
     }
 }
 
