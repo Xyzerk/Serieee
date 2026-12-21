@@ -307,7 +307,8 @@ fun SerieeApp(
                                     editingId = null
                                     showForm = true
                                 },
-                                onClearHistory = vm::clearHistory
+                                onClearHistory = vm::clearHistory,
+                                isCurrentTab = pagerState.currentPage == 2
                             )
                             3 -> CalendarScreen(
                                 list = vm.items,

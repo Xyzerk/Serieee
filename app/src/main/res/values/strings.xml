@@ -529,6 +529,7 @@
     <string name="insights_recent_empty">Your watch history starts with the next episode</string>
     <string name="insights_history_title">Watch history</string>
     <string name="insights_history_today">Today</string>
+    <string name="insights_history_see_all">See all</string>
     <string name="insights_watch_time_note">Watch time is estimated at 24 minutes per episode.</string>
     <string name="insights_clear_history">Clear history</string>
     <string name="insights_clear_history_title">Clear watch history?</string>
