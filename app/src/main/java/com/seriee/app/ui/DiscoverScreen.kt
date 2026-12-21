@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.seriee.app.R
 import com.seriee.app.data.AnimeSeason
+import com.seriee.app.data.ChartQueryState
 import com.seriee.app.data.ChartTypeFilter
 import com.seriee.app.data.MediaItem
 import com.seriee.app.data.MetadataRepository
@@ -62,6 +63,7 @@ import com.seriee.app.data.SeasonalSelection
 import com.seriee.app.data.SeasonalSort
 import com.seriee.app.data.chartScoreLabel
 import com.seriee.app.data.chartView
+import com.seriee.app.data.isCurrentChartResponse
 import kotlinx.coroutines.launch
 
 /**
@@ -95,25 +97,25 @@ fun DiscoverScreen(
     LaunchedEffect(mode) { if (mode != 2) load() }
 
     // ------------------------------------------------------ seasonal chart
-    var chartSelection by remember { mutableStateOf(SeasonalSelection.current()) }
-    var chartSort by remember { mutableStateOf(SeasonalSort.POPULARITY) }
-    var chartType by remember { mutableStateOf(ChartTypeFilter.ALL) }
-    var chartTag by remember { mutableStateOf<String?>(null) }
+    var chartQuery by remember { mutableStateOf(ChartQueryState()) }
     var chartResults by remember { mutableStateOf<List<MetadataResult>>(emptyList()) }
     var chartLoading by remember { mutableStateOf(false) }
     var chartFailed by remember { mutableStateOf(false) }
 
     fun loadChart() {
+        val requested = chartQuery.selection
         chartLoading = true
         chartFailed = false
         scope.launch {
-            repo.seasonalChart(chartSelection)
-                .onSuccess { chartResults = it }
-                .onFailure { chartFailed = true }
+            val res = repo.seasonalChart(requested)
+            // A second season step can start before this one finishes;
+            // the older completion must not replace the newer grid.
+            if (!isCurrentChartResponse(requested, chartQuery.selection)) return@launch
+            res.onSuccess { chartResults = it }.onFailure { chartFailed = true }
             chartLoading = false
         }
     }
-    LaunchedEffect(mode, chartSelection) { if (mode == 2) loadChart() }
+    LaunchedEffect(mode, chartQuery.selection) { if (mode == 2) loadChart() }
 
     Column(Modifier.fillMaxSize()) {
         Text(
@@ -144,10 +146,10 @@ fun DiscoverScreen(
             SeasonalChartSection(
                 modifier = Modifier.weight(1f),
                 padding = padding,
-                selection = chartSelection,
-                sort = chartSort,
-                typeFilter = chartType,
-                tagFilter = chartTag,
+                selection = chartQuery.selection,
+                sort = chartQuery.sort,
+                typeFilter = chartQuery.type,
+                tagFilter = chartQuery.tag,
                 results = chartResults,
                 loading = chartLoading,
                 failed = chartFailed,
@@ -156,13 +158,16 @@ fun DiscoverScreen(
                 },
                 onSelection = {
                     // A different season's titles must never render under
-                    // the new header while the fetch is in flight.
-                    chartSelection = it
+                    // the new header while the fetch is in flight, and a
+                    // tag from the old season is cleared (it may not exist
+                    // in the new one, and an invisible filter would empty
+                    // the grid with no visible cause).
+                    chartQuery = chartQuery.steppedTo(it)
                     chartResults = emptyList()
                 },
-                onSort = { chartSort = it },
-                onType = { chartType = it },
-                onTag = { chartTag = it },
+                onSort = { chartQuery = chartQuery.copy(sort = it) },
+                onType = { chartQuery = chartQuery.copy(type = it) },
+                onTag = { chartQuery = chartQuery.copy(tag = it) },
                 onRetry = { loadChart() },
                 onAdd = onAddFromMetadata
             )

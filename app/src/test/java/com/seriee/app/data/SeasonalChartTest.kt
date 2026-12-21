@@ -1,7 +1,9 @@
 package com.seriee.app.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 
@@ -159,6 +161,34 @@ class SeasonalChartTest {
         assertThrows(IllegalStateException::class.java) {
             collectChartPages(3) { throw IllegalStateException("boom") }
         }
+    }
+
+    @Test
+    fun `stale chart response is dropped after a season change`() {
+        val winter = SeasonalSelection(AnimeSeason.WINTER, 2026)
+        val spring = SeasonalSelection(AnimeSeason.SPRING, 2026)
+        assertTrue(isCurrentChartResponse(winter, winter))
+        assertFalse(isCurrentChartResponse(winter, spring))
+    }
+
+    @Test
+    fun `stepping season clears the tag filter`() {
+        val state = ChartQueryState(
+            selection = SeasonalSelection(AnimeSeason.WINTER, 2026),
+            sort = SeasonalSort.SCORE,
+            type = ChartTypeFilter.MOVIE,
+            tag = "Action"
+        )
+        val next = SeasonalSelection(AnimeSeason.SPRING, 2026)
+        assertEquals(
+            ChartQueryState(
+                selection = next,
+                sort = SeasonalSort.SCORE,
+                type = ChartTypeFilter.MOVIE,
+                tag = null
+            ),
+            state.steppedTo(next)
+        )
     }
 
     @Test

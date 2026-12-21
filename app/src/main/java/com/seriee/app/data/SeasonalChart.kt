@@ -54,6 +54,31 @@ data class SeasonalSelection(val season: AnimeSeason, val year: Int) {
     }
 }
 
+/**
+ * Picker and filter state of the seasonal chart. [tag] can name a title
+ * that only exists in the old season, so it never survives a step.
+ */
+internal data class ChartQueryState(
+    val selection: SeasonalSelection = SeasonalSelection.current(),
+    val sort: SeasonalSort = SeasonalSort.POPULARITY,
+    val type: ChartTypeFilter = ChartTypeFilter.ALL,
+    val tag: String? = null,
+) {
+    /** Moves to [next], dropping a tag the new season may not contain. */
+    fun steppedTo(next: SeasonalSelection): ChartQueryState =
+        copy(selection = next, tag = null)
+}
+
+/**
+ * Whether a chart response requested for [requested] may still be shown
+ * when the picker is on [current]. Two quick season steps can finish out
+ * of order; the older completion must not replace the newer grid.
+ */
+internal fun isCurrentChartResponse(
+    requested: SeasonalSelection,
+    current: SeasonalSelection,
+): Boolean = requested == current
+
 /** How the chart grid is ordered. */
 enum class SeasonalSort {
     POPULARITY, SCORE, AIRING;
