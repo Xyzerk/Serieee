@@ -100,6 +100,7 @@ android {
 // `kotlinOptions` was removed from the Kotlin Android plugin; configure the
 // Kotlin compiler through the canonical `compilerOptions` API instead.
 kotlin {
+    jvmToolchain(17)
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
     }
