@@ -57,6 +57,12 @@ data class MetadataResult(
     val type: MediaType = MediaType.Series,
     /** Season number per entry in [seasonEpisodeCounts] (parallel list). Empty = [1]. */
     val seasonNumbers: List<Int> = emptyList(),
+    /** AniList popularity count; 0 when the source does not expose it. */
+    val popularity: Int = 0,
+    /** AniList 0-100 average score; 0 when unrated. */
+    val averageScore: Int = 0,
+    /** Source format (TV, MOVIE, OVA…); null when unknown. */
+    val format: String? = null,
     /** Epoch millis of the first air time when the source exposes it. */
     val releaseAt: Long? = null,
     /** Nothing has aired yet (exactly `!airingStarted` for AniList/TVmaze). */
@@ -93,6 +99,16 @@ internal fun parseAniListPage(json: JSONObject, query: String): List<MetadataRes
     return out
 }
 
+/** [parseAniListPage] plus whether AniList says another page exists. */
+internal fun parseAniListPageWithInfo(
+    json: JSONObject,
+    query: String
+): Pair<List<MetadataResult>, Boolean> {
+    val hasNext = json.optJSONObject("data")?.optJSONObject("Page")
+        ?.optJSONObject("pageInfo")?.optBoolean("hasNextPage", false) ?: false
+    return parseAniListPage(json, query) to hasNext
+}
+
 internal fun mapAniListMedia(media: JSONObject, query: String): MetadataResult? {
     val id = media.stringOrEmpty("id").takeIf { it.isNotEmpty() } ?: return null
     val titleObj = media.optJSONObject("title")
@@ -119,7 +135,10 @@ internal fun mapAniListMedia(media: JSONObject, query: String): MetadataResult? 
     // so the form gets that number instead of falling back to its 12-episode
     // default.
     val inferredTotal = totalFromSource ?: nextEpisodeRaw?.takeIf { it > 1 }
-    val isMovie = media.optString("format").equals("MOVIE", ignoreCase = true)
+    val formatName = media.optString("format").takeIf { it.isNotBlank() }
+    val popularity = media.optInt("popularity", 0)
+    val averageScore = media.optInt("averageScore", 0)
+    val isMovie = formatName.equals("MOVIE", ignoreCase = true)
     val mediaType = if (isMovie) MediaType.Movie else MediaType.Series
     // AniList models each season as its own entry ("…Season 4"). Its `season`
     // field is the release season (WINTER/SPRING…), not the sequel number,
@@ -170,6 +189,9 @@ internal fun mapAniListMedia(media: JSONObject, query: String): MetadataResult? 
         year = year,
         type = mediaType,
         seasonNumbers = seasonNumbers,
+        popularity = popularity,
+        averageScore = averageScore,
+        format = formatName,
         releaseAt = if (info.airingStarted) null else info.nextAirAt ?: startAt,
         upcoming = !info.airingStarted,
         altTitles = altTitles,
@@ -407,28 +429,46 @@ class MetadataRepository {
     }
 
     /** F5 (Discover): anime of the current season on AniList, by popularity. */
-    suspend fun discoverSeasonal(): Result<List<MetadataResult>> = withContext(Dispatchers.IO) {
+    suspend fun discoverSeasonal(): Result<List<MetadataResult>> =
+        seasonalChart(SeasonalSelection.current())
+
+    /**
+     * Seasonal chart: one AniList season by popularity, paged up to
+     * [maxPages] as a runaway guard. Season/year come from our own enum and
+     * int picker, never raw user text, so interpolating them is safe.
+     */
+    suspend fun seasonalChart(
+        selection: SeasonalSelection,
+        perPage: Int = 50,
+        maxPages: Int = 3,
+    ): Result<List<MetadataResult>> = withContext(Dispatchers.IO) {
         runCatching {
-            val now = java.time.LocalDate.now()
-            val season = when (now.monthValue) {
-                12, 1, 2 -> "WINTER"
-                3, 4, 5 -> "SPRING"
-                6, 7, 8 -> "SUMMER"
-                else -> "FALL"
+            collectChartPages(maxPages) { page ->
+                anilistPageResult(
+                    """season: ${selection.season.name}, seasonYear: ${selection.year}, sort: POPULARITY_DESC""",
+                    perPage = perPage,
+                    page = page,
+                )
             }
-            val year = if (now.monthValue == 12) now.year + 1 else now.year
-            anilistPage("""season: $season, seasonYear: $year, sort: POPULARITY_DESC""")
         }
     }
 
-    private fun anilistPage(args: String): List<MetadataResult> {
+    private fun anilistPage(args: String): List<MetadataResult> =
+        anilistPageResult(args, perPage = 20, page = 1).first
+
+    private fun anilistPageResult(
+        args: String,
+        perPage: Int,
+        page: Int = 1,
+    ): Pair<List<MetadataResult>, Boolean> {
         val body = JSONObject().apply {
             put("query", """
                 query {
-                  Page(page: 1, perPage: 20) {
+                  Page(page: $page, perPage: $perPage) {
+                    pageInfo { hasNextPage }
                     media(type: ANIME, $args) {
                       id title { english romaji native } synonyms
-                      coverImage { large } description genres episodes duration format status
+                      coverImage { large } description genres episodes duration format status popularity averageScore
                       startDate { year month day }
                       nextAiringEpisode { airingAt episode }
                       externalLinks { url site type }
@@ -437,7 +477,7 @@ class MetadataRepository {
                 }
             """.trimIndent())
         }
-        return parseAniListPage(postJson("https://graphql.anilist.co", body), "")
+        return parseAniListPageWithInfo(postJson("https://graphql.anilist.co", body), "")
     }
 
     private fun searchAniList(query: String): List<MetadataResult> {

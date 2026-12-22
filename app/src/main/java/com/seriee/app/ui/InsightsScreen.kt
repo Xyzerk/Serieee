@@ -1,5 +1,6 @@
 package com.seriee.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Star
@@ -33,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,15 +79,38 @@ fun InsightsScreen(
     padding: PaddingValues,
     onOpen: (MediaItem) -> Unit,
     onAdd: () -> Unit,
-    onClearHistory: () -> Unit
+    onClearHistory: () -> Unit,
+    // Neighbour pages stay composed in the pager; only the current tab's
+    // history BackHandler may run, or it would steal Back from the visible tab.
+    isCurrentTab: Boolean = false
 ) {
     val p = LocalPalette.current
     val insights = remember(list, history, watchDays) {
         InsightsCalculator.calculate(list, history, watchDays)
     }
     var confirmClear by remember { mutableStateOf(false) }
+    // Saveable so rotation/process death keep the full-history view.
+    var showAllHistory by rememberSaveable { mutableStateOf(false) }
+    // Hoisted above the history/list switch: both scroll positions survive
+    // toggling, rotation and pager disposal.
+    val insightsListState = rememberLazyListState()
+    val historyListState = rememberLazyListState()
 
+    BackHandler(enabled = isCurrentTab && showAllHistory) { showAllHistory = false }
+
+    if (showAllHistory) {
+        WatchHistoryView(
+            history = history,
+            listState = historyListState,
+            items = list,
+            padding = padding,
+            onBack = { showAllHistory = false },
+            onOpen = onOpen,
+            onClearRequest = { confirmClear = true }
+        )
+    } else {
     LazyColumn(
+        state = insightsListState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             start = 16.dp,
@@ -132,8 +158,10 @@ fun InsightsScreen(
                     RecentActivityCard(
                         insights = insights,
                         items = list,
+                        totalEvents = history.size,
                         onOpen = onOpen,
-                        onClear = { confirmClear = true }
+                        onClear = { confirmClear = true },
+                        onSeeAll = { showAllHistory = true }
                     )
                 }
             }
@@ -151,8 +179,10 @@ fun InsightsScreen(
                 RecentActivityCard(
                     insights = insights,
                     items = list,
+                    totalEvents = history.size,
                     onOpen = onOpen,
-                    onClear = { confirmClear = true }
+                    onClear = { confirmClear = true },
+                    onSeeAll = { showAllHistory = true }
                 )
             }
             item(key = "insights-footer") {
@@ -169,6 +199,7 @@ fun InsightsScreen(
                 )
             }
         }
+    }
     }
 
     if (confirmClear) {
@@ -962,8 +993,10 @@ private fun HeatCell(
 private fun RecentActivityCard(
     insights: Insights,
     items: List<MediaItem>,
+    totalEvents: Int,
     onOpen: (MediaItem) -> Unit,
-    onClear: () -> Unit
+    onClear: () -> Unit,
+    onSeeAll: () -> Unit
 ) {
     val p = LocalPalette.current
     val context = LocalContext.current
@@ -1137,6 +1170,19 @@ private fun RecentActivityCard(
                             }
                         }
                     }
+                }
+            }
+            if (totalEvents > insights.recent.size) {
+                TextButton(
+                    onClick = onSeeAll,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                ) {
+                    Text(
+                        stringResource(R.string.insights_history_see_all),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = p.primary
+                    )
                 }
             }
         }

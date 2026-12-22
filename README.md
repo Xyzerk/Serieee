@@ -45,13 +45,14 @@ Seriee is free software under the [Apache License 2.0](LICENSE). It is local-fir
 
 | Component | Version / Library |
 |---|---|
-| Language | Kotlin `2.0.20` |
+| Language | Kotlin `2.4.21` |
 | UI | Jetpack Compose + Material 3 (BOM `2024.09.00`) |
 | Architecture | Single-Activity, `AndroidViewModel` + unidirectional state (`lifecycle-viewmodel-compose` `2.8.6`) |
 | Images | [Coil](https://coil-kt.github.io/coil/) `2.7.0` |
+| Animation | [Lottie Compose](https://github.com/airbnb/lottie-android) `6.6.2` |
 | Storage | `SharedPreferences` (JSON values) |
 | Networking | `HttpURLConnection` + `org.json` |
-| AGP / Gradle / Java | `8.13.2` / wrapper `9.5.1` / `17` |
+| AGP / Gradle / Java | `8.13.2` / wrapper `8.14.4` / `17` |
 | SDK | min `26` (Android 8.0), target & compile `36` (Android 16) |
 | Minification | R8 + resource shrinking (release) |
 

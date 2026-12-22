@@ -25,6 +25,23 @@
     <!-- Media types / statuses -->
     <string name="type_series">Serial</string>
     <string name="type_movie">Film</string>
+
+    <!-- Discover / seasonal chart -->
+    <string name="discover_seasonal_chart">Grafik musim</string>
+    <string name="discover_retry">Coba lagi</string>
+    <string name="season_winter">Musim dingin</string>
+    <string name="season_spring">Musim semi</string>
+    <string name="season_summer">Musim panas</string>
+    <string name="season_fall">Musim gugur</string>
+    <string name="chart_previous_season">Musim sebelumnya</string>
+    <string name="chart_next_season">Musim berikutnya</string>
+    <string name="chart_sort_popularity">Popularitas</string>
+    <string name="chart_sort_score">Skor</string>
+    <string name="chart_sort_airing">Tayang</string>
+    <string name="chart_filter_all">Semua</string>
+    <string name="chart_empty">Tidak ada judul di musim ini.</string>
+    <string name="chart_load_failed">Gagal memuat grafik.</string>
+
     <string name="status_watching">Sedang Ditonton</string>
     <string name="status_completed">Selesai</string>
     <string name="status_plan_to_watch">Rencana Tonton</string>
@@ -479,6 +496,20 @@
     <string name="theme_code_copied">Kode tema disalin ke papan klip</string>
     <string name="theme_code_applied">Tema diterapkan</string>
     <string name="theme_code_invalid">Papan klip tidak berisi kode tema Seriee</string>
+    <string name="theme_gallery_title">Galeri tema</string>
+    <string name="theme_gallery_hint">Pilihan tema siap pakai. Menerapkan salah satunya mengganti tema kustommu saat ini; foto latar tetap.</string>
+    <string name="theme_gallery_apply">Terapkan tema</string>
+    <string name="theme_gallery_copy">Salin kode</string>
+    <string name="theme_gallery_midnight_sakura">Sakura Tengah Malam</string>
+    <string name="theme_gallery_ocean_depth">Kedalaman Samudra</string>
+    <string name="theme_gallery_forest_mist">Kabut Hutan</string>
+    <string name="theme_gallery_sunset_ember">Bara Senja</string>
+    <string name="theme_gallery_lavender_haze">Kabut Lavender</string>
+    <string name="theme_gallery_mono_ink">Tinta Mono</string>
+    <string name="theme_gallery_citrus_pop">Citrus Ceria</string>
+    <string name="theme_gallery_rose_quartz">Kuarsa Mawar</string>
+    <string name="theme_gallery_deep_space">Luar Angkasa</string>
+    <string name="theme_gallery_matcha_cream">Krim Matcha</string>
     <string name="theme_reduce_transparency">Kurangi transparansi</string>
     <string name="theme_reduce_transparency_desc">Permukaan solid, bukan kaca</string>
     <string name="theme_battery_amoled">AMOLED saat penghemat baterai</string>
@@ -527,6 +558,9 @@
     <string name="insights_activity_note">Aktivitas dimulai sejak versi ini.</string>
     <string name="insights_recent_title">Aktivitas terbaru</string>
     <string name="insights_recent_empty">Riwayat tontonan dimulai dari episode berikutnya</string>
+    <string name="insights_history_title">Riwayat tontonan</string>
+    <string name="insights_history_today">Hari ini</string>
+    <string name="insights_history_see_all">Lihat semua</string>
     <string name="insights_watch_time_note">Waktu menonton diperkirakan 24 menit per episode.</string>
     <string name="insights_clear_history">Hapus riwayat</string>
     <string name="insights_clear_history_title">Hapus riwayat tontonan?</string>
@@ -548,6 +582,9 @@
     </plurals>
     <plurals name="insights_recent_count">
         <item quantity="other">%1$d peristiwa terbaru</item>
+    </plurals>
+    <plurals name="insights_history_count">
+        <item quantity="other">%1$d kejadian</item>
     </plurals>
     <plurals name="insights_title_count">
         <item quantity="other">%1$d judul</item>

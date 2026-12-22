@@ -29,6 +29,23 @@
     <!-- Media types / statuses -->
     <string name="type_series">Series</string>
     <string name="type_movie">Movie</string>
+
+    <!-- Discover / seasonal chart -->
+    <string name="discover_seasonal_chart">Seasonal chart</string>
+    <string name="discover_retry">Retry</string>
+    <string name="season_winter">Winter</string>
+    <string name="season_spring">Spring</string>
+    <string name="season_summer">Summer</string>
+    <string name="season_fall">Fall</string>
+    <string name="chart_previous_season">Previous season</string>
+    <string name="chart_next_season">Next season</string>
+    <string name="chart_sort_popularity">Popularity</string>
+    <string name="chart_sort_score">Score</string>
+    <string name="chart_sort_airing">Airing</string>
+    <string name="chart_filter_all">All</string>
+    <string name="chart_empty">No titles in this season.</string>
+    <string name="chart_load_failed">Failed to load the chart.</string>
+
     <string name="status_watching">Watching</string>
     <string name="status_completed">Completed</string>
     <string name="status_plan_to_watch">Plan to Watch</string>
@@ -500,6 +517,20 @@
     <string name="theme_code_copied">Theme code copied to the clipboard</string>
     <string name="theme_code_applied">Theme applied</string>
     <string name="theme_code_invalid">The clipboard does not contain a Seriee theme code</string>
+    <string name="theme_gallery_title">Theme gallery</string>
+    <string name="theme_gallery_hint">Curated starting points. Applying one replaces your current custom theme; your backdrop photo stays.</string>
+    <string name="theme_gallery_apply">Apply theme</string>
+    <string name="theme_gallery_copy">Copy code</string>
+    <string name="theme_gallery_midnight_sakura">Midnight Sakura</string>
+    <string name="theme_gallery_ocean_depth">Ocean Depth</string>
+    <string name="theme_gallery_forest_mist">Forest Mist</string>
+    <string name="theme_gallery_sunset_ember">Sunset Ember</string>
+    <string name="theme_gallery_lavender_haze">Lavender Haze</string>
+    <string name="theme_gallery_mono_ink">Mono Ink</string>
+    <string name="theme_gallery_citrus_pop">Citrus Pop</string>
+    <string name="theme_gallery_rose_quartz">Rose Quartz</string>
+    <string name="theme_gallery_deep_space">Deep Space</string>
+    <string name="theme_gallery_matcha_cream">Matcha Cream</string>
     <string name="theme_reduce_transparency">Reduce transparency</string>
     <string name="theme_reduce_transparency_desc">Solid surfaces instead of glass</string>
     <string name="theme_battery_amoled">AMOLED in battery saver</string>
@@ -548,6 +579,9 @@
     <string name="insights_activity_note">Activity starts with this version.</string>
     <string name="insights_recent_title">Recent activity</string>
     <string name="insights_recent_empty">Your watch history starts with the next episode</string>
+    <string name="insights_history_title">Watch history</string>
+    <string name="insights_history_today">Today</string>
+    <string name="insights_history_see_all">See all</string>
     <string name="insights_watch_time_note">Watch time is estimated at 24 minutes per episode.</string>
     <string name="insights_clear_history">Clear history</string>
     <string name="insights_clear_history_title">Clear watch history?</string>
@@ -573,6 +607,10 @@
     <plurals name="insights_recent_count">
         <item quantity="one">%1$d recent event</item>
         <item quantity="other">%1$d recent events</item>
+    </plurals>
+    <plurals name="insights_history_count">
+        <item quantity="one">%1$d event</item>
+        <item quantity="other">%1$d events</item>
     </plurals>
     <plurals name="insights_title_count">
         <item quantity="one">%1$d title</item>
