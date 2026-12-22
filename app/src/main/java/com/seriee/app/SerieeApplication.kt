@@ -6,6 +6,10 @@ import android.os.Looper
 import android.os.Process
 import com.seriee.app.data.SerieeRepository
 import com.seriee.app.debug.AppLogger
+import com.seriee.app.data.AppThemeStyle
+import com.seriee.app.ui.MetroAccent
+import com.seriee.app.ui.MetroColors
+import com.seriee.app.ui.MetroState
 import com.seriee.app.ui.NeoBrutalistColors
 import com.seriee.app.ui.NeoTone
 import kotlin.system.exitProcess
@@ -16,6 +20,12 @@ class SerieeApplication : Application() {
         AppLogger.init(this)
         // Widgets resolve palettes without a ViewModel, so load the Neo tone here.
         runCatching { NeoBrutalistColors.setTone(NeoTone.fromName(SerieeRepository(this).loadNeoTone())) }
+        // Metro needs its accent and square-corner switch before the first frame is drawn.
+        runCatching {
+            val repo = SerieeRepository(this)
+            MetroColors.setAccent(MetroAccent.fromName(repo.loadMetroAccent()))
+            MetroState.active = repo.loadThemeStyle() == AppThemeStyle.Metro
+        }
         installUncaughtExceptionHandler()
         AppLogger.i("App", "SerieeApplication initialized (v${BuildConfig.VERSION_NAME})")
     }

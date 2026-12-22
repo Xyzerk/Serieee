@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -42,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +59,7 @@ import com.seriee.app.SerieeViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,6 +69,7 @@ fun BackupRestoreDialog(
 ) {
     val p = LocalPalette.current
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     var replaceMode by remember { mutableStateOf(false) }
 
     // Export launcher
@@ -77,6 +79,20 @@ fun BackupRestoreDialog(
         if (uri != null) {
             vm.exportBackup(context, uri).onSuccess { count ->
                 Toast.makeText(context, context.getString(R.string.backup_success, count), Toast.LENGTH_LONG).show()
+                onDismiss()
+            }.onFailure { err ->
+                Toast.makeText(context, context.getString(R.string.backup_failed, err.localizedMessage ?: ""), Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    // Full backup launcher (.zip: data + images in one file)
+    val exportZipLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/zip")
+    ) { uri ->
+        if (uri != null) {
+            vm.exportFullBackup(context, uri).onSuccess { count ->
+                Toast.makeText(context, context.getString(R.string.backup_success_zip, count), Toast.LENGTH_LONG).show()
                 onDismiss()
             }.onFailure { err ->
                 Toast.makeText(context, context.getString(R.string.backup_failed, err.localizedMessage ?: ""), Toast.LENGTH_LONG).show()
@@ -119,11 +135,15 @@ fun BackupRestoreDialog(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) {
-            vm.importBackup(context, uri, replace = replaceMode).onSuccess { count ->
-                Toast.makeText(context, context.getString(R.string.restore_success, count), Toast.LENGTH_LONG).show()
-                onDismiss()
-            }.onFailure { err ->
-                Toast.makeText(context, context.getString(R.string.restore_failed, err.localizedMessage ?: ""), Toast.LENGTH_LONG).show()
+            coroutineScope.launch {
+                vm.importBackup(context, uri, replace = replaceMode) { result ->
+                    result.onSuccess { count ->
+                        Toast.makeText(context, context.getString(R.string.restore_success, count), Toast.LENGTH_LONG).show()
+                        onDismiss()
+                    }.onFailure { err ->
+                        Toast.makeText(context, context.getString(R.string.restore_failed, err.localizedMessage ?: ""), Toast.LENGTH_LONG).show()
+                    }
+                }
             }
         }
     }
@@ -411,6 +431,21 @@ fun BackupRestoreDialog(
                                 fontWeight = FontWeight.SemiBold,
                                 color = p.onAccent
                             )
+                        }
+                    }
+                    // Full backup (.zip): same data plus all images, in one file.
+                    Text(
+                        stringResource(R.string.backup_full_desc),
+                        fontSize = 12.sp,
+                        color = p.muted,
+                        lineHeight = 17.sp
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = {
+                            val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+                            exportZipLauncher.launch("seriee_backup_all_$timeStamp.zip")
+                        }) {
+                            Text(stringResource(R.string.backup_all_button), fontSize = 13.sp)
                         }
                     }
                     // Vetro P3d: PDF export of the collection, beside JSON backup.

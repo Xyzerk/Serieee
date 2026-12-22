@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -176,6 +174,10 @@ fun AboutDialog(
 
                     SectionTitle(stringResource(R.string.about_source))
                     LinkRow(label = REPO_URL.removePrefix("https://"), url = REPO_URL)
+
+                    SectionTitle(stringResource(R.string.about_contributors))
+                    LinkRow(label = "eggBrainX", url = "https://github.com/eggBrainX")
+                    LinkRow(label = "Xyzerk", url = "https://github.com/Xyzerk")
 
                     BodyText(stringResource(R.string.about_disclaimer))
 

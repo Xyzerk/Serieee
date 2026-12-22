@@ -16,6 +16,7 @@ import com.seriee.app.data.MediaItem
 import com.seriee.app.data.MediaType
 import com.seriee.app.data.SerieeRepository
 import com.seriee.app.data.WatchStatus
+import com.seriee.app.ui.MetroState
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
@@ -222,6 +223,29 @@ class MainActivityLaunchTest {
         // Customize opens the full-screen Theme Studio; make sure it composes too.
         composeRule.onNodeWithText(context.getString(R.string.theme_customize)).performClick()
         composeRule.waitForIdle()
+    }
+
+    @Test
+    fun metroStyle_rendersEveryTabAndShowsAccentPicker() {
+        val context = RuntimeEnvironment.getApplication()
+        val repo = SerieeRepository(context)
+        repo.saveLastSeenVersionCode(BuildConfig.VERSION_CODE)
+        repo.saveTheme(AppThemeMode.Dark, AppThemeStyle.Metro)
+        recreateFresh()
+
+        assertTrue(MetroState.active)
+        listOf(
+            "nav_tab_library", "nav_tab_insights", "nav_tab_calendar",
+            "nav_tab_discover", "nav_tab_progress"
+        ).forEach { tag ->
+            composeRule.onNodeWithTag(tag).performClick()
+            composeRule.waitForIdle()
+        }
+
+        // The theme popup shows the twenty-colour accent picker for Metro.
+        composeRule.onNodeWithContentDescription(context.getString(R.string.theme)).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(context.getString(R.string.theme_metro_accent)).assertExists()
     }
 
     @Test

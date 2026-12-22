@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -77,6 +76,7 @@ fun DiscoverScreen(
     padding: PaddingValues,
     onAddFromMetadata: (MetadataResult) -> Unit
 ) {
+    val p = LocalPalette.current
     val repo = remember { MetadataRepository() }
     val scope = rememberCoroutineScope()
     var mode by remember { mutableStateOf(0) } // 0 = Trending, 1 = Musim ini, 2 = Chart
@@ -133,12 +133,12 @@ fun DiscoverScreen(
             modifier = Modifier.padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            FilterChip(selected = mode == 0, onClick = { mode = 0 }, label = { Text("Trending") })
-            FilterChip(selected = mode == 1, onClick = { mode = 1 }, label = { Text("Musim Ini") })
+            FilterChip(label = "Trending", selected = mode == 0, onClick = { mode = 0 })
+            FilterChip(label = "Musim Ini", selected = mode == 1, onClick = { mode = 1 })
             FilterChip(
+                label = stringResource(R.string.discover_seasonal_chart),
                 selected = mode == 2,
-                onClick = { mode = 2 },
-                label = { Text(stringResource(R.string.discover_seasonal_chart)) }
+                onClick = { mode = 2 }
             )
         }
 
@@ -189,10 +189,13 @@ fun DiscoverScreen(
                         Column(Modifier.padding(horizontal = 16.dp)) {
                             Text(
                                 "Gagal memuat dari AniList. Periksa koneksi internet.",
-                                style = MaterialTheme.typography.bodyMedium
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = p.text
                             )
                             Spacer(Modifier.height(8.dp))
-                            OutlinedButton(onClick = { load() }) { Text("Coba Lagi") }
+                            OutlinedButton(onClick = { load() }) {
+                                Text("Coba Lagi", color = p.text)
+                            }
                         }
                     }
                 }
@@ -235,7 +238,12 @@ fun DiscoverScreen(
                         Button(
                             onClick = { onAddFromMetadata(r) },
                             enabled = !alreadyAdded
-                        ) { Text(if (alreadyAdded) "Ada" else "+ Tambah") }
+                        ) {
+                            Text(
+                                if (alreadyAdded) "Ada" else "+ Tambah",
+                                color = if (alreadyAdded) p.muted else p.onAccent
+                            )
+                        }
                     }
                 }
                 item { Spacer(Modifier.height(72.dp)) }
@@ -304,23 +312,24 @@ private fun SeasonalChartSection(
         }
 
         FilterRow {
-            FilterChip(selected = sort == SeasonalSort.POPULARITY, onClick = { onSort(SeasonalSort.POPULARITY) }, label = { Text(stringResource(R.string.chart_sort_popularity)) })
-            FilterChip(selected = sort == SeasonalSort.SCORE, onClick = { onSort(SeasonalSort.SCORE) }, label = { Text(stringResource(R.string.chart_sort_score)) })
-            FilterChip(selected = sort == SeasonalSort.AIRING, onClick = { onSort(SeasonalSort.AIRING) }, label = { Text(stringResource(R.string.chart_sort_airing)) })
+            FilterChip(label = stringResource(R.string.chart_sort_popularity), selected = sort == SeasonalSort.POPULARITY, onClick = { onSort(SeasonalSort.POPULARITY) })
+            FilterChip(label = stringResource(R.string.chart_sort_score), selected = sort == SeasonalSort.SCORE, onClick = { onSort(SeasonalSort.SCORE) })
+            FilterChip(label = stringResource(R.string.chart_sort_airing), selected = sort == SeasonalSort.AIRING, onClick = { onSort(SeasonalSort.AIRING) })
         }
         FilterRow {
-            FilterChip(selected = typeFilter == ChartTypeFilter.ALL, onClick = { onType(ChartTypeFilter.ALL) }, label = { Text(stringResource(R.string.chart_filter_all)) })
-            FilterChip(selected = typeFilter == ChartTypeFilter.SERIES, onClick = { onType(ChartTypeFilter.SERIES) }, label = { Text(stringResource(R.string.type_series)) })
-            FilterChip(selected = typeFilter == ChartTypeFilter.MOVIE, onClick = { onType(ChartTypeFilter.MOVIE) }, label = { Text(stringResource(R.string.type_movie)) })
+            FilterChip(label = stringResource(R.string.chart_filter_all), selected = typeFilter == ChartTypeFilter.ALL, onClick = { onType(ChartTypeFilter.ALL) })
+            FilterChip(label = stringResource(R.string.type_series), selected = typeFilter == ChartTypeFilter.SERIES, onClick = { onType(ChartTypeFilter.SERIES) })
+            FilterChip(label = stringResource(R.string.type_movie), selected = typeFilter == ChartTypeFilter.MOVIE, onClick = { onType(ChartTypeFilter.MOVIE) })
         }
         if (tagOptions.isNotEmpty()) {
             FilterRow {
-                FilterChip(selected = tagFilter == null, onClick = { onTag(null) }, label = { Text(stringResource(R.string.chart_filter_all)) })
+                FilterChip(label = stringResource(R.string.chart_filter_all), selected = tagFilter == null, onClick = { onTag(null) })
                 tagOptions.forEach { tag ->
+                    val active = tagFilter.equals(tag, ignoreCase = true)
                     FilterChip(
-                        selected = tagFilter.equals(tag, ignoreCase = true),
-                        onClick = { onTag(if (tagFilter.equals(tag, ignoreCase = true)) null else tag) },
-                        label = { Text(tag) }
+                        label = tag,
+                        selected = active,
+                        onClick = { onTag(if (active) null else tag) }
                     )
                 }
             }

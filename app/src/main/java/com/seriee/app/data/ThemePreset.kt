@@ -91,6 +91,8 @@ data class ThemePreset(
     val reduceTransparency: Boolean = false,
     /** Neo-Brutalism tone name (e.g. "Yellow", "Pink"). */
     val neoTone: String = "Yellow",
+    /** Metro accent name (e.g. "Cyan", "Crimson"). */
+    val metroAccent: String = "Cyan",
     /** Colour overrides and image tuning. The image file itself is never part of a code. */
     val extras: CustomThemeExtras = CustomThemeExtras()
 )
@@ -116,7 +118,8 @@ object ThemePresetCodec {
             "glass" to if (preset.glass) "1" else "0",
             "contrast" to if (preset.highContrast) "1" else "0",
             "flat" to if (preset.reduceTransparency) "1" else "0",
-            "neo" to preset.neoTone
+            "neo" to preset.neoTone,
+            "metro" to preset.metroAccent
         )
         val x = preset.extras
         listOf(
@@ -158,6 +161,7 @@ object ThemePresetCodec {
             highContrast = fields["contrast"]?.let { it != "0" } ?: defaults.highContrast,
             reduceTransparency = fields["flat"]?.let { it != "0" } ?: defaults.reduceTransparency,
             neoTone = fields["neo"] ?: defaults.neoTone,
+            metroAccent = fields["metro"] ?: defaults.metroAccent,
             extras = CustomThemeExtras(
                 text = fields["t_text"]?.let(::parseColor),
                 muted = fields["t_muted"]?.let(::parseColor),

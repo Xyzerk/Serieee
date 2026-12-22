@@ -96,7 +96,9 @@ data class SeriePalette(
     /** Liquid style: the background gradient slowly drifts. */
     val animatedGradient: Boolean = false,
     /** Neo-Brutalism style: crisp borders, hard offset shadows, tactile press physics. */
-    val isNeoBrutalist: Boolean = false
+    val isNeoBrutalist: Boolean = false,
+    /** Metro style: flat solid tiles, square corners, light type, no chrome effects. */
+    val isMetro: Boolean = false
 )
 
 /** User-controlled colours and surface treatment for [AppThemeStyle.Custom]. */
@@ -142,7 +144,8 @@ private fun basePalette(
     isGlass: Boolean = false,
     isLiquidGlass: Boolean = false,
     animatedGradient: Boolean = false,
-    isNeoBrutalist: Boolean = false
+    isNeoBrutalist: Boolean = false,
+    isMetro: Boolean = false
 ) = SeriePalette(
     bg = bg,
     card = card,
@@ -167,7 +170,8 @@ private fun basePalette(
     isGlass = isGlass,
     isLiquidGlass = isLiquidGlass,
     animatedGradient = animatedGradient,
-    isNeoBrutalist = isNeoBrutalist
+    isNeoBrutalist = isNeoBrutalist,
+    isMetro = isMetro
 )
 
 // ------------------------------------------------------------------ palettes
@@ -386,6 +390,53 @@ private val NeoBrutalistDark: SeriePalette get() = basePalette(
     isNeoBrutalist = true
 )
 
+/*
+ * Metro: a pure black or white canvas with solid grey tiles and a single accent.
+ * Borders are fully transparent on purpose: Metro separates things with space
+ * and colour, never with outlines, so every existing hairline simply vanishes.
+ */
+private val MetroDark: SeriePalette get() = basePalette(
+    bg = Color(0xFF000000),
+    card = Color(0xFF1F1F1F),
+    surface = Color(0xFF141414),
+    elevated = Color(0xFF2B2B2B),
+    chip = Color(0xFF2D2D2D),
+    border = Color.Transparent,
+    primary = MetroColors.accent,
+    accent = MetroColors.accent,
+    text = Color(0xFFFFFFFF),
+    muted = Color(0xFFA8A8A8),
+    success = MetroColors.Green,
+    warning = MetroColors.Amber,
+    danger = MetroColors.Red,
+    isLight = false,
+    info = MetroColors.Cyan,
+    reminder = MetroColors.Orange,
+    star = MetroColors.Amber,
+    isMetro = true
+)
+
+private val MetroLight: SeriePalette get() = basePalette(
+    bg = Color(0xFFFFFFFF),
+    card = Color(0xFFE6E6E6),
+    surface = Color(0xFFF2F2F2),
+    elevated = Color(0xFFDADADA),
+    chip = Color(0xFFDCDCDC),
+    border = Color.Transparent,
+    primary = MetroColors.accent,
+    accent = MetroColors.accent,
+    text = Color(0xFF000000),
+    muted = Color(0xFF5C5C5C),
+    success = MetroColors.Green,
+    warning = MetroColors.Amber,
+    danger = MetroColors.Red,
+    isLight = true,
+    info = MetroColors.Cyan,
+    reminder = MetroColors.Orange,
+    star = MetroColors.Amber,
+    isMetro = true
+)
+
 // ------------------------------------------------------------------ resolving
 
 /** True when a palette would use translucent surfaces. */
@@ -559,6 +610,7 @@ fun resolvePalette(
                 ?: (if (dark) ClassicDark else ClassicLight)
         AppThemeStyle.Custom -> customPalette(custom)
         AppThemeStyle.NeoBrutalism -> if (dark) NeoBrutalistDark else NeoBrutalistLight
+        AppThemeStyle.Metro -> if (dark) MetroDark else MetroLight
     }
     return if (reduceTransparency) resolved.opaque() else resolved
 }
@@ -620,6 +672,7 @@ private fun Color.onto(base: Color, alpha: Float): Color =
 
 /** Complete Material 3 scheme so stock components never fall back to purple. */
 private fun schemeFor(p: SeriePalette): ColorScheme {
+    if (p.isMetro) return metroColorScheme(p)
     if (p.isNeoBrutalist) {
         return (if (p.isLight) NeoBrutalistLightColorScheme else NeoBrutalistDarkColorScheme)
             .toMaterialColorScheme()
@@ -855,6 +908,9 @@ fun SerieeTheme(
         }
     }
 
+    // Square corners are driven by snapshot state so call sites never branch on the style.
+    SideEffect { MetroState.active = target.isMetro }
+
     val neoScheme = if (p.isLight) NeoBrutalistLightColorScheme else NeoBrutalistDarkColorScheme
     val materialScheme = remember(p) { schemeFor(p) }
     val backdrop = remember(effectiveStyle, customExtras) {
@@ -869,8 +925,16 @@ fun SerieeTheme(
     ) {
         MaterialTheme(
             colorScheme = materialScheme,
-            typography = if (p.isNeoBrutalist) NeoBrutalistTypography else Typography(),
-            shapes = if (p.isNeoBrutalist) NeoBrutalistShapes else Shapes(),
+            typography = when {
+                p.isNeoBrutalist -> NeoBrutalistTypography
+                p.isMetro -> MetroTypography
+                else -> Typography()
+            },
+            shapes = when {
+                p.isNeoBrutalist -> NeoBrutalistShapes
+                p.isMetro -> MetroShapes
+                else -> Shapes()
+            },
             content = content
         )
     }
